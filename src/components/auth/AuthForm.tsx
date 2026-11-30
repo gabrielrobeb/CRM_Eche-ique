@@ -74,13 +74,15 @@ export function AuthForm({ mode, proveedores = [], errorInicial = null }: AuthFo
         )}
 
         <div className="space-y-1.5">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{isSignup ? "Email" : "Usuario o email"}</Label>
           <Input
             id="email"
             name="email"
-            type="email"
-            placeholder="tu@empresa.com"
-            autoComplete="email"
+            type={isSignup ? "email" : "text"}
+            placeholder={isSignup ? "tu@empresa.com" : "usuario o tu@empresa.com"}
+            autoComplete={isSignup ? "email" : "username"}
+            autoCapitalize="none"
+            spellCheck={false}
             required
             disabled={isPending}
           />

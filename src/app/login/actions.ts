@@ -3,20 +3,44 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { hayMiembros } from "@/lib/team";
+import { db } from "@/db";
+import { sql } from "drizzle-orm";
+import { correoDeUsuario, normalizarUsuario } from "@/lib/usuario";
+
+/**
+ * Un nombre de usuario ("astrid") se resuelve a la cuenta sin correo que le corresponde
+ * (`astrid@<algo>.invalid`). Si no hay una sola, se intenta con el dominio por defecto
+ * y el error es el mismo que una contraseña equivocada: no se revela qué usuarios existen.
+ */
+async function resolverAcceso(identificador: string): Promise<string> {
+  if (identificador.includes("@")) return identificador;
+  const usuario = normalizarUsuario(identificador);
+  if (!usuario) return identificador;
+  const filas = await db.execute<{ email: string }>(sql`
+    select email from auth.users
+    where lower(split_part(email, '@', 1)) = ${usuario} and lower(email) like '%.invalid'
+    limit 2`);
+  return filas.length === 1 ? filas[0].email : correoDeUsuario(usuario);
+}
 
 export async function signIn(formData: FormData) {
-  const email = String(formData.get("email") ?? "").trim();
+  const identificador = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
-  if (!email || !password) {
-    return { error: "Email y contrasena son requeridos." };
+  if (!identificador || !password) {
+    return { error: "Usuario (o email) y contrasena son requeridos." };
   }
 
+  const email = await resolverAcceso(identificador);
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) {
-    return { error: error.message };
+    return {
+      error: /invalid login credentials/i.test(error.message)
+        ? "Usuario o contrasena incorrectos."
+        : error.message,
+    };
   }
 
   redirect("/");

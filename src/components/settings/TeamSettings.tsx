@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Mail, ShieldCheck, UserPlus, UserX, UserCheck } from "lucide-react";
+import { KeyRound, Mail, ShieldCheck, UserPlus, UserX, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -24,6 +24,8 @@ import { avatarBg, getInitials } from "@/lib/avatar";
 import { leerConfigPublica } from "@/lib/config-publica";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { esCuentaSinCorreo, etiquetaDeAcceso } from "@/lib/usuario";
+import { CambiarClaveDialog } from "./CambiarClaveDialog";
 
 interface Member {
   id: string;
@@ -58,6 +60,7 @@ export function TeamSettings() {
   const [me, setMe] = useState<Member | null>(null);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
+  const [cambiarClave, setCambiarClave] = useState<{ id: string; nombre: string } | null>(null);
 
   const load = useCallback(async () => {
     const [list, current] = await Promise.all([
@@ -156,7 +159,7 @@ export function TeamSettings() {
                   <span className="text-xs text-muted-foreground font-normal"> (tu)</span>
                 )}
               </p>
-              <p className="text-xs text-muted-foreground truncate">{m.email}</p>
+              <p className="text-xs text-muted-foreground truncate">{etiquetaDeAcceso(m.email)}</p>
             </div>
 
             {isAdmin ? (
@@ -186,7 +189,19 @@ export function TeamSettings() {
               </Badge>
             )}
 
-            {isAdmin && authEnviaCorreos && m.active && (
+            {isAdmin && m.active && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setCambiarClave({ id: m.id, nombre: label(m) })}
+                className="cursor-pointer h-8 px-2"
+                title="Cambiar contrasena"
+              >
+                <KeyRound className="h-4 w-4 text-muted-foreground" />
+              </Button>
+            )}
+
+            {isAdmin && authEnviaCorreos && m.active && !esCuentaSinCorreo(m.email) && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -225,6 +240,7 @@ export function TeamSettings() {
           puedeInvitar={authEnviaCorreos}
         />
       )}
+      {isAdmin && <CambiarClaveDialog miembro={cambiarClave} onClose={() => setCambiarClave(null)} />}
     </div>
   );
 }
@@ -272,7 +288,8 @@ function AddMemberDialog({
   const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
 
-  const invitar = puedeInvitar && modo === "invitacion";
+  const porUsuario = email.trim() !== "" && !email.includes("@");
+  const invitar = puedeInvitar && !porUsuario && modo === "invitacion";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -296,7 +313,9 @@ function AddMemberDialog({
         toast.success(
           body.reusedAuthUser
             ? "Agregado. Ya tenia usuario: entra con su contrasena de siempre."
-            : "Agregado. Pasale el email y la contrasena temporal."
+            : porUsuario
+              ? "Agregado. Pasale el usuario y la contrasena."
+              : "Agregado. Pasale el email y la contrasena temporal."
         );
       }
       setName("");
@@ -333,15 +352,22 @@ function AddMemberDialog({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="tm-email">Email *</Label>
+            <Label htmlFor="tm-email">Usuario o email *</Label>
             <Input
               id="tm-email"
-              type="email"
+              type="text"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="asesor@empresa.com"
+              placeholder="astrid o asesor@empresa.com"
+              autoCapitalize="none"
+              spellCheck={false}
             />
+            <p className="text-xs text-muted-foreground">
+              {porUsuario
+                ? "Entra con ese usuario y la contrasena que pongas abajo (obligatoria). Sin correo no puede recuperarla sola: la cambias desde aqui."
+                : "Con un usuario (sin @) no hace falta correo."}
+            </p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-2">
@@ -361,7 +387,7 @@ function AddMemberDialog({
                   : "Ve todo y gestiona equipo, canales, agente y automatizaciones."}
               </p>
             </div>
-            {puedeInvitar ? (
+            {puedeInvitar && !porUsuario ? (
               <div className="space-y-2">
                 <Label>Como entra</Label>
                 <Select
@@ -388,7 +414,7 @@ function AddMemberDialog({
             )}
           </div>
 
-          {puedeInvitar && !invitar && (
+          {puedeInvitar && !porUsuario && !invitar && (
             <CampoClaveTemporal password={password} onChange={setPassword} />
           )}
 

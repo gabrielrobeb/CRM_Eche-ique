@@ -5,6 +5,7 @@ import { ChevronsUpDown, LogOut, Settings, User as UserIcon } from "lucide-react
 import Link from "next/link";
 import { signOut } from "@/app/login/actions";
 import { leerConfigPublica } from "@/lib/config-publica";
+import { etiquetaDeAcceso } from "@/lib/usuario";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -101,7 +102,7 @@ export function UserMenu() {
             {displayName}
           </p>
           <p className="text-[11px] text-sidebar-foreground/60 truncate">
-            {user.email}
+            {user.email ? etiquetaDeAcceso(user.email) : null}
           </p>
         </div>
         <ChevronsUpDown className="h-3.5 w-3.5 text-sidebar-foreground/50 shrink-0" />
@@ -109,7 +110,7 @@ export function UserMenu() {
       <DropdownMenuContent align="end" side="top" className="w-56">
         <DropdownMenuLabel className="font-normal">
           <p className="text-sm font-medium truncate">{displayName}</p>
-          <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+          <p className="text-xs text-muted-foreground truncate">{user.email ? etiquetaDeAcceso(user.email) : null}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/settings" />}>

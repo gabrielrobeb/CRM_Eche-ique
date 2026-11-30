@@ -6,6 +6,7 @@ import { requireAdmin, requireMember } from "@/lib/api-auth";
 import { listMembers } from "@/lib/team";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { correoDeAccesoActivo, enviarEnlaceDeAcceso, invitarPorCorreo } from "@/lib/auth-correo";
+import { correoDeUsuario, normalizarUsuario } from "@/lib/usuario";
 
 export const dynamic = "force-dynamic";
 
@@ -40,17 +41,41 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "JSON invalido" }, { status: 400 });
   }
 
-  const email = (body.email ?? "").trim().toLowerCase();
+  const acceso = (body.email ?? "").trim().toLowerCase();
   const name = (body.name ?? "").trim();
   const role = body.role === "admin" ? "admin" : "asesor";
   const password = body.password ?? "";
-  // El interruptor manda sobre lo que pida el navegador: sin correo configurado, una
-  // "invitacion enviada" seria mentira (ver src/lib/auth-correo.ts).
-  const invitar = Boolean(body.invitar) && correoDeAccesoActivo();
 
-  if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  // Sin "@" es un nombre de usuario: cuenta sin correo (ver src/lib/usuario.ts).
+  const porUsuario = !acceso.includes("@");
+  let email = acceso;
+  if (porUsuario) {
+    const usuario = normalizarUsuario(acceso);
+    if (!usuario) {
+      return NextResponse.json(
+        { error: "Usuario invalido: de 2 a 32 caracteres, solo letras, numeros, punto, guion o guion bajo" },
+        { status: 400 }
+      );
+    }
+    if (password.length < 8) {
+      return NextResponse.json(
+        { error: "Una cuenta con usuario necesita una contrasena de al menos 8 caracteres" },
+        { status: 400 }
+      );
+    }
+    const [tomado] = await db.execute<{ id: string }>(sql`
+      select id from auth.users
+      where lower(split_part(email, '@', 1)) = ${usuario} and lower(email) like '%.invalid' limit 1`);
+    if (tomado) return NextResponse.json({ error: "Ese usuario ya existe" }, { status: 409 });
+    email = correoDeUsuario(usuario);
+  } else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(acceso)) {
     return NextResponse.json({ error: "Email invalido" }, { status: 400 });
   }
+
+  // El interruptor manda sobre lo que pida el navegador: sin correo configurado, una
+  // "invitacion enviada" seria mentira (ver src/lib/auth-correo.ts). A un usuario sin
+  // correo nunca se le invita.
+  const invitar = !porUsuario && Boolean(body.invitar) && correoDeAccesoActivo();
 
   // Usuario de Auth existente?
   const [existing] = await db.execute<{ id: string }>(
