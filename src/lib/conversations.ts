@@ -7,11 +7,8 @@ import { isChannel, type Channel } from "@/lib/channels/types";
 /**
  * Capa de lectura del inbox.
  *
- * Antes una "conversacion" era una proyeccion de `contacts ⟕ ultimo mensaje`, agrupada
- * por contacto. Con tres canales eso colapsaba los hilos: la misma persona escribiendo
- * por WhatsApp y por Instagram quedaba en un solo chat mezclado. Ahora se lee de la
- * tabla `conversations`, que ademas trae `unread_count` y `last_*` materializados: la
- * lista pasa de N+1 queries a una sola.
+ * Se lee de la tabla `conversations`, que trae `unread_count` y `last_*`
+ * materializados: la lista es una sola query y no N+1.
  */
 
 export interface ConversationListItem {
@@ -20,7 +17,7 @@ export interface ConversationListItem {
   name: string;
   channel: Channel;
   provider: string;
-  /** Telefono en WhatsApp, @usuario en Instagram, nombre en Messenger. */
+  /** Telefono o identificador de WhatsApp. */
   handle: string | null;
   phone: string | null;
   participantPicture: string | null;
@@ -39,11 +36,9 @@ export interface ConversationMessage {
   direction: "in" | "out";
   type: string;
   body: string | null;
-  templateName: string | null;
   status: string;
   errorMessage: string | null;
   externalId: string | null;
-  metaMessageId: string | null;
   sentAt: Date | null;
   deliveredAt: Date | null;
   readAt: Date | null;
@@ -186,11 +181,9 @@ export async function getConversation(conversationId: string): Promise<{
       direction: messages.direction,
       type: messages.type,
       body: messages.body,
-      templateName: messages.templateName,
       status: messages.status,
       errorMessage: messages.errorMessage,
       externalId: messages.externalId,
-      metaMessageId: messages.metaMessageId,
       sentAt: messages.sentAt,
       deliveredAt: messages.deliveredAt,
       readAt: messages.readAt,

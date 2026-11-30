@@ -28,10 +28,10 @@ pasas a Claude, pegalas en el chat, no en el archivo.
 **1. Cliente y nicho**
 Nombre tal cual se escribe, y a que se dedica en una linea.
 
-> Ejemplo: Casa Sur, inmobiliaria que vende y arrienda departamentos en Santiago.
+> Ejemplo: Echenique Abogados, estudio de derecho de familia, civil y penal.
 
 El nicho decide el punto de partida: si existe `config/plantillas/<nicho>.ts` se arranca
-de ahi y se ajusta. Hoy existe `inmobiliaria`. Si no existe, se arma desde cero (y
+de ahi y se ajusta. Si no existe, se arma desde cero (y
 despues conviene convertirlo en plantilla con `nueva-plantilla-nicho`).
 
 **2. Dominio de la instancia**
@@ -76,7 +76,7 @@ instancia se entrega y se demuestra con el simulador.
 | Logo e icono | PNG. El icono tiene que leerse en 64 px | — |
 
 Si el cliente no dio logo ni colores, se usan los genericos y queda anotado como
-pendiente. Los archivos van en `public/marca/` como `logo.png` e `icono.png`.
+pendiente. Los archivos van en `public/marca/`.
 
 **Idioma** (`es` o `en`), **moneda** (codigo de tres letras: `USD`, `CLP`, `MXN`, `EUR`)
 y **como se llama al rol** en pantalla: Asesor, Vendedor, Agente, Ejecutivo, Consultor.
@@ -147,17 +147,15 @@ Contactos, conversaciones, pipeline, actividades, plantillas, reportes y simulad
 vienen. Un modulo se agrega cuando el negocio maneja **cosas** que el CRM tiene que
 listar y que el agente tiene que poder consultar.
 
-Ya construidos: `propiedades`, `visitas`.
-
-Por cada modulo nuevo: que cosa lista (propiedades, pedidos, citas, cursos), que datos
-tiene cada una, y que tendria que poder hacer el agente con eso ("buscar propiedades por
-zona y presupuesto y mandar hasta tres").
+Por cada modulo nuevo: que cosa lista (pedidos, citas, cursos), que datos tiene cada
+una, y que tendria que poder hacer el agente con eso ("buscar horas libres y ofrecer
+hasta tres").
 
 Si no estas seguro de que haga falta un modulo, no lo pidas: un campo personalizado
 alcanza casi siempre, y un modulo de mas es codigo que hay que mantener en cada
 actualizacion del nucleo.
 
-**Si hace falta agendar citas o visitas**, tres preguntas mas, porque cambian como se
+**Si hace falta agendar citas**, tres preguntas mas, porque cambian como se
 construye:
 
 1. El agente **cierra** el horario ("te espero el jueves a las 16:00") o **propone** y
@@ -171,7 +169,7 @@ construye:
 
 ## Datos del cliente para la demo
 
-Que cargar para que la demo se vea real: catalogo de propiedades, lista de servicios con
+Que cargar para que la demo se vea real: catalogo de productos, lista de servicios con
 precios, nombres del equipo. Si no hay nada, se usan los datos de demostracion
 (`npm run seed`), que son inventados y estan marcados como tales.
 

@@ -164,9 +164,8 @@ export const crmSettings = pgTable("crm_settings", {
   value: text("value").notNull(),
 });
 
-// Mensajes de TODOS los canales (antes `whatsapp_messages`). `external_id` es el id del
-// proveedor y la clave de idempotencia del webhook via el indice unico (provider, external_id).
-// `meta_message_id`, `from_phone` y `to_phone` son legacy del flujo Meta directo.
+// Mensajes de cada conversacion. `external_id` es el id del proveedor y la clave de
+// idempotencia del webhook via el indice unico parcial.
 export const messages = pgTable("messages", {
   id: text("id")
     .primaryKey()
@@ -176,20 +175,16 @@ export const messages = pgTable("messages", {
     onDelete: "cascade",
   }),
   channel: text("channel").notNull().default("whatsapp"),
-  provider: text("provider").notNull().default("meta"),
+  provider: text("provider").notNull().default("wasender"),
   direction: text("direction").notNull(),
-  /** Salientes: agent | human | template | webhook. Entrantes: null. Lo usan los reportes. */
+  /** Salientes: agent | human | webhook. Entrantes: null. Lo usan los reportes. */
   origin: text("origin"),
   type: text("type").notNull().default("text"),
   body: text("body"),
   externalId: text("external_id"),
-  metaMessageId: text("meta_message_id"),
-  templateName: text("template_name"),
   status: text("status").notNull().default("received"),
   errorMessage: text("error_message"),
   rawPayload: jsonb("raw_payload"),
-  fromPhone: text("from_phone"),
-  toPhone: text("to_phone"),
   sentAt: timestamp("sent_at", { withTimezone: true }),
   deliveredAt: timestamp("delivered_at", { withTimezone: true }),
   readAt: timestamp("read_at", { withTimezone: true }),
@@ -209,25 +204,7 @@ export const bookingFollowups = pgTable("booking_followups", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-export const whatsappTemplates = pgTable("whatsapp_templates", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  name: text("name").notNull(),
-  language: text("language").notNull().default("es"),
-  category: text("category").notNull(),
-  components: jsonb("components").notNull(),
-  status: text("status").notNull().default("PENDING"),
-  metaTemplateId: text("meta_template_id"),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
-
-// Multi-tenancy (Fase 1 WhatsApp Coexistence). RLS y tenant_members -> Fase 2.
+// Instancia (una por cliente). Las tablas cuelgan de aqui para poder separar datos.
 export const tenants = pgTable("tenants", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
@@ -237,32 +214,11 @@ export const tenants = pgTable("tenants", {
     .defaultNow(),
 });
 
-// Una fila por numero de WhatsApp conectado. `phone_number_id` es la clave de
-// routing entrante; `access_token` es texto plano en Fase 1 (solo server-side).
-export const whatsappAccounts = pgTable("whatsapp_accounts", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  tenantId: uuid("tenant_id")
-    .notNull()
-    .references(() => tenants.id, { onDelete: "cascade" }),
-  phoneNumberId: text("phone_number_id").notNull().unique(),
-  wabaId: text("waba_id"),
-  displayPhone: text("display_phone"),
-  accessToken: text("access_token"),
-  status: text("status").notNull().default("active"),
-  connectedAt: timestamp("connected_at", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
-
 // ============================================================
 // Cuentas de WhatsApp por QR y referencias del historial
 // ============================================================
 
-// Una fila por número conectado. Las columnas históricas conservan sus nombres SQL.
+// Una fila por número conectado.
 export const channelAccounts = pgTable("channel_accounts", {
   id: uuid("id").primaryKey().defaultRandom(),
   tenantId: uuid("tenant_id")
@@ -270,12 +226,9 @@ export const channelAccounts = pgTable("channel_accounts", {
     .references(() => tenants.id, { onDelete: "cascade" }),
   provider: text("provider").notNull().default("wasender"),
   platform: text("platform").notNull(),
-  /** Columnas heredadas: se conservan para no perder referencias del historial. */
-  legacyAccountId: text("zernio_account_id").unique(),
-  legacyProfileId: text("zernio_profile_id"),
   username: text("username"),
   displayName: text("display_name"),
-  /** phone_number_id | page_id | ig_business_id, segun la plataforma. */
+  /** Numero conectado (solo digitos). */
   externalRef: text("external_ref"),
   status: text("status").notNull().default("active"),
   connectedAt: timestamp("connected_at", { withTimezone: true }),
@@ -287,7 +240,7 @@ export const channelAccounts = pgTable("channel_accounts", {
     .defaultNow(),
 }, (t) => [uniqueIndex("channel_accounts_tenant_provider_external_key").on(t.tenantId, t.provider, t.externalRef)]);
 
-// El hilo real. Un contacto puede tener varias: WhatsApp e Instagram no se mezclan.
+// El hilo real de WhatsApp de un contacto.
 export const conversations = pgTable(
   "conversations",
   {
@@ -305,7 +258,7 @@ export const conversations = pgTable(
     provider: text("provider").notNull().default("wasender"),
     /** Identificador del proveedor; los hilos anteriores conservan su referencia. */
     externalId: text("external_id").notNull(),
-    /** Telefono E.164 | IGSID | PSID. */
+    /** Telefono E.164 o id de WhatsApp. */
     participantId: text("participant_id"),
     participantName: text("participant_name"),
     participantHandle: text("participant_handle"),
@@ -324,7 +277,7 @@ export const conversations = pgTable(
     needsHuman: boolean("needs_human").notNull().default(false),
     needsHumanReason: text("needs_human_reason"),
     needsHumanAt: timestamp("needs_human_at", { withTimezone: true }),
-    /** Atribución histórica del anuncio y metadatos propios del hilo. */
+    /** Metadatos propios del hilo (por ejemplo, desde cuando puede responder el bot). */
     metadata: jsonb("metadata"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -338,8 +291,8 @@ export const conversations = pgTable(
   ]
 );
 
-// Identidad por canal. Reemplaza a `contacts.phone` como clave de deduplicacion:
-// Instagram usa IGSID y Messenger PSID, no hay telefono.
+// Identidad por canal. Reemplaza a `contacts.phone` como clave de deduplicacion: un
+// contacto de WhatsApp con numero privado llega como `<id>@lid`, sin telefono.
 export const contactIdentities = pgTable(
   "contact_identities",
   {
@@ -385,28 +338,6 @@ export const agentConfigs = pgTable(
   },
   (t) => [unique("agent_configs_tenant_channel_key").on(t.tenantId, t.channel)]
 );
-
-/**
- * Registro histórico de webhooks. WaSender reintenta los webhooks que no reciben 2xx.
- *
- * Guarda el payload y no solo el id porque el reintento se auto-deduplica: si el
- * `after()` del handler muere despues de haber claimeado el evento, el reintento lo ve
- * como duplicado y el evento se perderia. Con el payload guardado, el sweeper reprocesa.
- */
-export const webhookEvents = pgTable("webhook_events", {
-  eventId: text("event_id").primaryKey(),
-  provider: text("provider").notNull().default("wasender"),
-  event: text("event"),
-  /** received | processed | ignored | failed */
-  status: text("status").notNull().default("received"),
-  attempts: integer("attempts").notNull().default(0),
-  payload: jsonb("payload"),
-  error: text("error"),
-  receivedAt: timestamp("received_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  processedAt: timestamp("processed_at", { withTimezone: true }),
-});
 
 // ============================================================
 // Equipo, automatizaciones y push

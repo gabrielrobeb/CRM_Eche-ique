@@ -4,9 +4,8 @@ import type { Channel } from "@/lib/channels/types";
 /**
  * Iconos de canal como SVG inline.
  *
- * `lucide-react` dejo de publicar iconos de marca (Instagram y Facebook ya no existen
- * en el paquete), y traer una libreria entera de iconos por tres glifos no se justifica.
- * Los emojis quedan descartados por convencion del proyecto.
+ * `lucide-react` no publica iconos de marca, y traer una libreria entera de iconos por
+ * un glifo no se justifica. Los emojis quedan descartados por convencion del proyecto.
  */
 
 interface IconProps {
@@ -26,42 +25,8 @@ export function WhatsappIcon({ className }: IconProps) {
   );
 }
 
-export function InstagramIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={cn("h-3.5 w-3.5", className)}
-    >
-      <rect x="2" y="2" width="20" height="20" rx="5" />
-      <circle cx="12" cy="12" r="4" />
-      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-export function MessengerIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-      className={cn("h-3.5 w-3.5", className)}
-    >
-      <path d="M12 2C6.5 2 2 6.14 2 11.25c0 2.88 1.43 5.45 3.67 7.13V22l3.36-1.84c.9.25 1.86.38 2.97.38 5.5 0 10-4.14 10-9.29S17.5 2 12 2Zm1.02 12.44-2.5-2.67-4.88 2.67 5.37-5.7 2.56 2.67 4.82-2.67-5.37 5.7Z" />
-    </svg>
-  );
-}
-
 const ICONS: Record<Channel, (props: IconProps) => React.ReactElement> = {
   whatsapp: WhatsappIcon,
-  instagram: InstagramIcon,
-  facebook: MessengerIcon,
 };
 
 export function ChannelIcon({
@@ -78,6 +43,4 @@ export function ChannelIcon({
 /** Colores por canal. Tokens propios para que funcionen igual en light y dark. */
 export const CHANNEL_COLORS: Record<Channel, string> = {
   whatsapp: "text-emerald-600 dark:text-emerald-400",
-  instagram: "text-pink-600 dark:text-pink-400",
-  facebook: "text-blue-600 dark:text-blue-400",
 };

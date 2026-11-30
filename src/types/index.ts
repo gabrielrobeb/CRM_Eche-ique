@@ -3,8 +3,6 @@ export type ActivityType = "call" | "email" | "meeting" | "note" | "follow_up";
 export type LeadSource =
   | "website"
   | "whatsapp"
-  | "instagram"
-  | "facebook"
   | "referido"
   | "redes_sociales"
   | "llamada_fria"

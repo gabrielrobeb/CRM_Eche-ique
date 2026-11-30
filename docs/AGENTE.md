@@ -26,8 +26,7 @@ y de Ajustes -> Agente.
 
 - El contacto tiene el agente apagado o "necesita humano" (kill-switch global).
 - La conversacion esta pausada (`derivar_asesor` o pausa manual desde el chat).
-- El agente esta apagado para ese canal (Ajustes -> Agente; Instagram y Messenger
-  arrancan apagados).
+- El agente esta apagado (Ajustes -> Agente IA).
 - Falta `OPENROUTER_API_KEY`, no hay mensajes del cliente, o el ultimo mensaje ya es
   del agente.
 
@@ -56,7 +55,7 @@ Al final el agente agrega siempre:
 | `resumen_lead` | Resumen de 2-4 frases en `contacts.ai_summary` (ficha y chat). |
 | `derivar_asesor` | Pausa el agente en ESTE hilo, marca "necesita humano" con motivo y envia `config.agente.mensajeDerivacion`. |
 | `asignar_asesor` | Asigna el contacto a un miembro por nombre (dispara el aviso push). |
-| *de modulos* | Lo que declare cada modulo activo en `servidor.tools` (ej. `buscar_propiedades`, `agendar_visita`). |
+| *de modulos* | Lo que declare cada modulo activo en `servidor.tools` (ej. una tool de un modulo de citas). |
 
 Cada tool se puede apagar por canal desde Ajustes -> Agente. El registro es dinamico:
 `listarTools()` en `src/lib/agent/tools.ts`.
@@ -83,4 +82,3 @@ bandeja con la marca `sim`.
 | Que sepa de un catalogo o reserve citas | un modulo con tools (`modules/README.md`) |
 | El mensaje al derivar | `config.agente.mensajeDerivacion` |
 | Otro modelo | `AGENT_MODEL` |
-| Distinto tono en Instagram | Ajustes -> Agente -> Instagram (prompt propio del canal) |

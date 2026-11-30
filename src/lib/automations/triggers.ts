@@ -69,7 +69,7 @@ export const MAX_EVENT_DEPTH = 3;
 export interface ContactCreatedPayload {
   contactName: string;
   source: string;
-  /** whatsapp | instagram | facebook cuando el contacto nacio de un mensaje. */
+  /** whatsapp cuando el contacto nacio de un mensaje. */
   channel?: string | null;
 }
 

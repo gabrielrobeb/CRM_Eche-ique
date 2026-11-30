@@ -10,10 +10,8 @@ const DEBOUNCE_MS = 5_000;
  *   solo extiende su `process_after` para "absorber" mensajes en rafaga.
  * - Si no hay, crea uno nuevo.
  *
- * La unidad de debounce es la conversacion, no el contacto: la misma persona puede
- * escribirte por WhatsApp y por Instagram, y son dos hilos que hay que responder por
- * separado. Sin `conversationId` (flujo WhatsApp por Meta, todavia sin migrar) se cae
- * al comportamiento viejo por contacto, aislado de los jobs que si tienen conversacion.
+ * La unidad de debounce es la conversacion, no el contacto. Sin `conversationId` se cae
+ * al comportamiento por contacto, aislado de los jobs que si tienen conversacion.
  */
 export async function enqueueAgentJob(
   contactId: string,
@@ -117,8 +115,7 @@ export async function claimAgentJob(jobId: string): Promise<
   }
 
   // El toggle del contacto es el kill-switch global; el de la conversacion apaga el bot
-  // en un canal sin apagarlo en los otros (derivar a humano por Instagram no deberia
-  // callar al bot en WhatsApp).
+  // solo en ese hilo.
   if (job.conversationId) {
     const [conv] = await db
       .select({

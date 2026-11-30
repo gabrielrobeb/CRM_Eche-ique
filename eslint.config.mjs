@@ -18,7 +18,7 @@ const eslintConfig = defineConfig([
       // uno necesita que alguien recorra la pantalla y compruebe los estados de carga.
       // Sigue saliendo en cada `npm run lint` para que no se olvide.
       //
-      // Los nueve: app/plantillas/page.tsx, contacts/OwnerSelect, conversations/
+      // Los nueve: contacts/OwnerSelect, conversations/
       // ContactDetailPanel, conversations/TemplatePicker, pipeline/KanbanBoard,
       // pipeline/PipelineEditor, settings/AgentSettings, settings/ChannelsSettings,
       // lib/use-push.
@@ -32,6 +32,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Base embebida y herramientas locales: no es codigo del repo.
+    ".local/**",
   ]),
 ]);
 

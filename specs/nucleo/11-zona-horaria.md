@@ -74,7 +74,7 @@ ve como un agente que se equivoco de dia.
 zonaHoraria: "America/Santiago",
 ```
 
-`config/plantillas/inmobiliaria.ts` la declara tambien. Ningun modulo nuevo.
+Ningun modulo nuevo.
 
 ## Modelo de datos
 

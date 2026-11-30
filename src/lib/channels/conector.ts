@@ -5,9 +5,9 @@ import type { Channel, Provider } from "./types";
 /**
  * Interfaz comun de los conectores de canal.
  *
- * Un conector es POR DONDE viaja un mensaje (WhatsApp por QR o el simulador).
- * El canal (WhatsApp, Instagram, Messenger) es QUE red ve el usuario; un conector puede
- * servir varios. La bandeja y el agente solo conocen esta interfaz:
+ * Un conector es POR DONDE viaja un mensaje (WhatsApp via WaSender o el simulador).
+ * El canal es QUE red ve el usuario (hoy solo WhatsApp). La bandeja y el agente solo
+ * conocen esta interfaz:
  *
  *   enviar   -> lo llama `deliverMessage`, el unico camino de salida.
  *   webhook  -> lo usa `src/lib/channels/webhook.ts` para verificar, deduplicar y
@@ -20,16 +20,8 @@ import type { Channel, Provider } from "./types";
 
 export type ConversationRow = typeof conversations.$inferSelect;
 
-export interface OutboundTemplate {
-  name: string;
-  language?: string;
-  components?: unknown[];
-  previewText?: string;
-}
-
 export interface OutboundMessage {
   text?: string;
-  template?: OutboundTemplate;
 }
 
 export interface SendOutcome {

@@ -23,7 +23,7 @@ import { toolsDeModulos } from "@/lib/modules";
  *
  * Las del NUCLEO son genericas: sirven para cualquier negocio y actuan sobre el CRM
  * (etapa, ficha, actividades, resumen, derivacion, asignacion). Lo especifico de un
- * nicho (propiedades, visitas...) lo aportan los modulos activos (`servidor.tools`).
+ * nicho las aportan los modulos activos (`servidor.tools`).
  *
  * Ajustes -> Agente lista todo esto y permite apagar cada una por canal.
  */
@@ -32,7 +32,7 @@ export const ENABLED_TOOLS_SETTINGS_KEY = "agent.enabled_tools";
 
 export interface ToolContext {
   contactId: string;
-  /** Solo WhatsApp. En Instagram y Messenger no hay telefono: el identificador es IGSID/PSID. */
+  /** Telefono del contacto de WhatsApp, si se conoce (los @lid no lo traen). */
   contactPhone: string | null;
   conversationId?: string | null;
   channel?: string;
@@ -241,9 +241,8 @@ async function derivarAsesor(args: { motivo?: string; tipo?: string }, ctx: Tool
   const motivo = String(args.motivo ?? "derivado por el agente").slice(0, 300);
   const now = new Date();
 
-  // Se apaga el agente en ESTA conversacion, no en el contacto entero: derivar una
-  // consulta que entro por Instagram no deberia callar al agente en WhatsApp. El
-  // kill-switch global del contacto sigue existiendo desde la ficha.
+  // Se apaga el agente en ESTA conversacion, no en el contacto entero. El kill-switch
+  // global del contacto sigue existiendo desde la ficha.
   if (ctx.conversationId) {
     await db
       .update(conversations)

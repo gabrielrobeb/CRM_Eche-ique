@@ -1,6 +1,6 @@
-// Genera los iconos de la PWA a partir del icono de la marca (public/marca/icono.png).
+// Genera los iconos de la PWA a partir del icono de la marca (public/marca/echenique.svg).
 //
-//   node scripts/pwa-icons.mjs [--src public/marca/icono.png] [--bg "#0F1419"]
+//   node scripts/pwa-icons.mjs [--src public/marca/echenique.svg] [--bg "#0F1419"]
 //
 // Correrlo cada vez que cambie el icono del cliente; el resultado (public/icons/) se
 // versiona con el repo del cliente.
@@ -15,7 +15,7 @@ const opt = (flag, def) => {
   const i = args.indexOf(flag);
   return i >= 0 && args[i + 1] ? args[i + 1] : def;
 };
-const SRC = opt("--src", "public/marca/icono.png");
+const SRC = opt("--src", "public/marca/echenique.svg");
 const OUT = "public/icons";
 const SIZES = [72, 96, 128, 144, 192, 512];
 const hex = opt("--bg", "#0F1419").replace("#", "");

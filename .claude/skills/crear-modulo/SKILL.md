@@ -4,7 +4,7 @@ description: |
   Crea un modulo nuevo en modules/<nombre>/ respetando el contrato del nucleo
   (manifiesto, servidor, migraciones con RLS, campos, tools del agente, seed) y lo activa
   en config/modulos.json. Activar cuando el usuario dice: crea un modulo, necesito una
-  seccion de <pedidos|citas|propiedades|...>, agrega una tabla para el cliente, el CRM
+  seccion de <pedidos|citas|cursos|...>, agrega una tabla para el cliente, el CRM
   tiene que manejar <cosa>, o cuando adaptar-a-cliente lo requiere.
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 ---
@@ -19,7 +19,7 @@ Antes de escribir, lee `modules/README.md` (reglas), `src/lib/modules/types.ts`
 
 ## 1. Definir
 
-- **Nombre** en snake_case, igual a la carpeta (`pedidos`, `citas`, `propiedades`).
+- **Nombre** en snake_case, igual a la carpeta (`pedidos`, `citas`, `cursos`).
 - Que **pantallas** tiene (`""` principal, `nueva`, `[id]`, `[id]/editar`), que **API**,
   que **tablas** (prefijo `<nombre>_`), que **campos de contacto** aporta (prefijo
   `<nombre>_` en la clave), que **tools** le da al agente, y que **seed**.

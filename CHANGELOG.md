@@ -4,7 +4,22 @@ Que trae cada version de Builder CRM y que hacer para actualizar. SemVer segun l
 le importa a quien opera una instancia (ver "Versiones" en el [README](README.md)):
 mayor = pasos manuales, menor = funciones nuevas, parche = arreglos.
 
-## Sin publicar — 2026-11-30
+## Sin publicar — 2026-12-01
+
+- **Archivos por WhatsApp**: PDF, Word e imágenes que manda el cliente se guardan solos en
+  Documentos de su ficha (requiere `S3_*`). El agente acusa recibo sin decir que los leyó.
+- **Seguimiento de agenda** también por WhatsApp (WaSender): una vez, 30 min después del
+  enlace, solo dentro de 24 h desde el último mensaje del cliente.
+- **Barridos en Netlify**: `netlify/functions/barridos.mts` cada 5 min (reintentos del
+  agente, seguimiento y automatizaciones). Reemplaza la función que corría cada minuto.
+- **Usuarios sin correo**: el equipo puede tener cuentas con nombre de usuario; el admin
+  define o cambia su contraseña desde Equipo.
+- Enlace de testeo válido por 24 horas (antes 7 días). Next.js 16.4.6.
+- Retirados Instagram, Messenger, plantillas de Meta, Zernio y la plantilla inmobiliaria
+  (módulos `propiedades` y `visitas`). Migración `20261201000000_limpieza_canales.sql`:
+  **aplicarla después de desplegar** (`npm run db:migrar`).
+
+## 2026-11-30
 
 - WhatsApp por QR mediante **wasender.dev** (servicio externo, por API). Se retira el bridge
   propio en Go (whatsmeow): ya no hay servicio extra ni volumen que desplegar.

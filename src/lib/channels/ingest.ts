@@ -14,11 +14,10 @@ import { enqueueAgentJob } from "@/lib/agent/queue";
 import { CHANNEL_LABELS, type Channel, type Provider } from "./types";
 
 /**
- * Ingesta de mensajes entrantes/salientes de cualquier canal.
+ * Ingesta de mensajes entrantes/salientes de WhatsApp.
  *
- * Lo que NO se puede reusar del webhook de WhatsApp es la resolucion de identidad:
- * ese hace `findOrCreateContact(phone)` y en Instagram/Messenger no hay telefono, solo
- * un IGSID/PSID. De ahi la tabla `contact_identities`.
+ * La identidad se resuelve por `contact_identities` y no por `contacts.phone`: un
+ * contacto de WhatsApp con numero privado llega como `<id>@lid`, sin telefono.
  */
 
 const REACTIVATION_INACTIVITY_MS = 7 * 24 * 60 * 60 * 1000;
@@ -50,7 +49,7 @@ function isUniqueViolation(err: unknown): boolean {
 export interface IdentityInput {
   tenantId: string;
   channel: Channel;
-  /** IGSID | PSID | telefono E.164. */
+  /** Telefono E.164 o id de WhatsApp (@lid cuando el numero es privado). */
   externalId: string;
   handle?: string | null;
   name?: string | null;
@@ -65,7 +64,7 @@ function placeholderName(input: IdentityInput): string {
 
 function isPlaceholderName(name: string | null | undefined): boolean {
   if (!name) return true;
-  return /^(WhatsApp|Instagram|Messenger|Facebook)\s+\S{2,8}$/i.test(name.trim());
+  return /^WhatsApp\s+\S{2,8}$/i.test(name.trim());
 }
 
 /**
@@ -425,8 +424,7 @@ export async function touchConversation(
 
 /**
  * Si el bot esta apagado en esta conversacion y no hubo actividad en mas de una semana,
- * se vuelve a prender. Portado del webhook de WhatsApp, pero por conversacion: derivar
- * a un humano en Instagram no deberia reactivar (ni apagar) el bot de WhatsApp.
+ * se vuelve a prender. Es por conversacion, no por contacto.
  */
 async function maybeReactivateAfterInactivity(
   conversationId: string,

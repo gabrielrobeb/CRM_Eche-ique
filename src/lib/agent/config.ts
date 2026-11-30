@@ -11,9 +11,8 @@ import { getAgentModel } from "./provider";
 /**
  * Configuracion del agente POR CANAL.
  *
- * El pedido concreto fue "los agentes no deben ser iguales": el que contesta un DM de
- * Instagram no puede tener el mismo prompt que el de WhatsApp. La resolucion es en
- * cascada, asi nada de lo que ya estaba configurado se rompe:
+ * Hoy el unico canal es WhatsApp. La resolucion es en cascada, asi nada de lo que ya
+ * estaba configurado se rompe:
  *
  *   agent_configs[canal]  ->  crm_settings['agent.*'] (global)  ->  default del codigo
  */

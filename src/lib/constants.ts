@@ -4,8 +4,6 @@ import { getConfig } from "@/lib/config";
 export const SOURCE_LABELS: Record<LeadSource, string> = {
   website: "Sitio web",
   whatsapp: "WhatsApp",
-  instagram: "Instagram",
-  facebook: "Facebook",
   referido: "Referido",
   redes_sociales: "Redes sociales",
   llamada_fria: "Llamada fria",

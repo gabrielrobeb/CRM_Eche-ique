@@ -11,7 +11,7 @@ import { whatsappProvider } from "./provider";
 
 /**
  * Unico camino de salida del sistema: envia por el conector de la conversacion y
- * persiste. Nada mas sale a la red: el agente, el chat y las plantillas pasan por aqui.
+ * persiste. Nada mas sale a la red: el agente, el chat y los seguimientos pasan por aqui.
  */
 
 export interface DeliverResult {
@@ -22,7 +22,7 @@ export interface DeliverResult {
   hint?: string;
 }
 
-export type DeliverOrigin = "agent" | "human" | "template";
+export type DeliverOrigin = "agent" | "human";
 
 export async function getConversationRow(
   conversationId: string
@@ -82,13 +82,10 @@ export async function deliverMessage(
       provider: conversation.provider,
       direction: "out",
       origin,
-      type: msg.template ? "template" : "text",
+      type: "text",
       body,
-      templateName: msg.template?.name ?? null,
       status: "pending",
       tenantId: conversation.tenantId,
-      toPhone:
-        conversation.channel === "whatsapp" ? conversation.participantId : null,
       sentAt: new Date(),
       createdAt: new Date(),
     })
@@ -178,9 +175,5 @@ export async function persistOutbound(
 }
 
 function bodyOf(msg: OutboundMessage): string | null {
-  if (msg.text?.trim()) return msg.text.trim();
-  if (msg.template) {
-    return msg.template.previewText?.trim() || `[plantilla] ${msg.template.name}`;
-  }
-  return null;
+  return msg.text?.trim() || null;
 }

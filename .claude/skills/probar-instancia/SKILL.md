@@ -23,8 +23,8 @@ node scripts/verificar-instancia.mjs \
   --url https://<dominio> \
   --email <admin demo> --password '<contrasena>' \
   --secreto '<AGENT_WORKER_SECRET de la instancia>' \
-  [--marca "Casa Sur"] [--etapas "nuevo,calificado,visita_agendada"] [--modulos propiedades,visitas] \
-  [--guion "Hola, busco un depto de 2 dormitorios en Providencia, tengo 150 mil para comprar"]
+  [--marca "Echenique Abogados"] [--etapas "nuevo,contactado,calificado"] \
+  [--guion "Hola, quisiera orientacion sobre un divorcio"]
 ```
 
 Sin `--url` usa `APP_BASE_URL` / `NEXT_PUBLIC_APP_URL` / `http://localhost:3000`; sin

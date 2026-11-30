@@ -133,7 +133,7 @@ export default definirConfig({
   },
   modulos: {
     nucleo: {
-      automatizaciones: true, actividades: true, plantillas: true,
+      automatizaciones: true, actividades: true,
       push: true, reportes: true, simulador: true,
     },
     activos: modulos.activos,

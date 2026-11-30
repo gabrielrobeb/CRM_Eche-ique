@@ -83,7 +83,6 @@ export function ConversationView({
           open={detailsOpen}
           threads={threads}
           activeConversationId={conversation.conversationId}
-          metadata={conversation.metadata}
           agente={{
             aiEnabled: conversation.aiEnabled,
             needsHuman: conversation.needsHuman,

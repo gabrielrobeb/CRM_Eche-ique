@@ -19,7 +19,7 @@ Por eso **no necesitas el stack completo de Supabase**, que son 13 contenedores 
 | Postgres con pgvector | la base del CRM y el esquema `auth` | 150 a 400 MB |
 | `supabase/gotrue` | el login y los usuarios | 15 a 40 MB |
 
-El modulo de propiedades usa busqueda vectorial, asi que la imagen tiene que traer la
+Si algun modulo usa busqueda vectorial, la imagen tiene que traer la
 extension. `pgvector/pgvector:pg16` es un Postgres normal con esa extension, y se porta
 bien bajo cualquier orquestador.
 

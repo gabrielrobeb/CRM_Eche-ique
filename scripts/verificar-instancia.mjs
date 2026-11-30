@@ -3,7 +3,7 @@
 //
 //   node scripts/verificar-instancia.mjs --url https://crm.cliente.com \
 //     --email admin@cliente.com --password '...' --secreto '<AGENT_WORKER_SECRET>' \
-//     [--marca "Casa Sur"] [--etapas nuevo,calificado] [--modulos propiedades,visitas] \
+//     [--marca "Echenique Abogados"] [--etapas nuevo,calificado] [--modulos citas] \
 //     [--guion "Hola, busco un depto..."] [--sin-agente]
 //
 // Comprueba, en orden: health, login (Supabase Auth + /api/team/me), marca (manifest),

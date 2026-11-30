@@ -6,7 +6,7 @@ import { wasenderMessageId } from "@/lib/wasender/protocol";
 export const wasender: Conector = {
   id: "wasender", nombre: "WhatsApp (WaSender)", canales: ["whatsapp"],
   async enviar(ctx, msg) {
-    if (msg.template || !msg.text?.trim()) return { success: false, error: { message: "Esta conexión permite respuestas de texto, sin plantillas." } };
+    if (!msg.text?.trim()) return { success: false, error: { message: "Mensaje vacío." } };
     if (ctx.account?.provider !== "wasender" || !ctx.account.externalRef || ctx.account.status !== "active") {
       return { success: false, error: { message: "Este número está desconectado. Revisa Configuración > Canales." } };
     }

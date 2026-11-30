@@ -48,7 +48,7 @@ comunidad: la primera leccion no puede empezar con "crea una cuenta en Supabase"
   Supabase) no cuentan como faltantes: si no, `/api/health` responde 503 y el CRM no
   abre.
 - **FR-7** Lo que el modo local no puede dar se dice en voz alta, no se simula: login,
-  equipo, correos y busqueda semantica de propiedades.
+  equipo y correos.
 
 ## Decisiones
 
@@ -68,14 +68,13 @@ servidor). Por eso ademas hace falta que `NODE_ENV` no sea `production`, cosa qu
 depende de ninguna configuracion: `next build` + `next start` y la imagen de Docker
 corren en production siempre.
 
-**pgvector queda afuera.** El Postgres embebido no lo trae. Solo lo usa el modulo
-`propiedades` para la busqueda por significado: la migracion se saltea con un aviso y
-el resto del modulo anda.
+**pgvector queda afuera.** El Postgres embebido no lo trae. Si un modulo lo pide, la
+migracion se saltea con un aviso y el resto anda.
 
 ## Fuera de alcance
 
 - Login, equipo e invitaciones en modo local.
-- Webhooks reales (Zernio necesita una URL publica).
+- Webhooks reales (WaSender necesita una URL publica).
 - Usar la base local para algo que no sea probar y adaptar.
 
 ## Como se verifica

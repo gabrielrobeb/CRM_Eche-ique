@@ -31,7 +31,7 @@ interface ConversationHeaderInfo {
   provider?: string;
   conversationId: string;
   channel: Channel;
-  /** Telefono en WhatsApp, @usuario en Instagram, nombre en Messenger. */
+  /** Telefono o identificador de WhatsApp. */
   handle: string | null;
   lastInboundAt?: Date | string | null;
 }
@@ -229,11 +229,6 @@ export function ChatPanel({
                       <span className="italic text-current/60">
                         ({m.type})
                       </span>
-                    )}
-                    {m.templateName && (
-                      <div className="mt-1 text-[10px] font-mono opacity-70">
-                        plantilla: {m.templateName}
-                      </div>
                     )}
                   </div>
                   <div

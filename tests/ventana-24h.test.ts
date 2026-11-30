@@ -1,22 +1,16 @@
 import { describe, it, expect } from "vitest";
-import { capabilitiesFor, isOutsideFreeFormWindow } from "@/lib/channels/types";
+import { isOutsideFreeFormWindow } from "@/lib/channels/types";
 
 /**
- * La ventana de texto libre la decide el servidor, no el canal. Si este calculo se
- * equivoca hacia adentro (cree que esta abierta cuando se cerro), Meta descarta el
- * mensaje y el CRM lo muestra como enviado: el lead queda esperando una respuesta que
- * nunca le llego y nadie se entera hasta que el cliente reclama.
+ * La ventana de 24 h decide si un seguimiento automatico puede salir. Escribirle a quien
+ * no hablo hace mucho es lo que hace que WhatsApp restrinja un numero conectado por QR:
+ * si este calculo se equivoca hacia adentro, el seguimiento sale igual.
  */
 
 const AHORA = new Date("2026-10-06T12:00:00.000Z");
 const horasAntes = (h: number) => new Date(AHORA.getTime() - h * 60 * 60 * 1000);
 
-describe("ventana de texto libre por canal", () => {
-  it("whatsapp e instagram declaran 24 horas", () => {
-    expect(capabilitiesFor("whatsapp").freeFormWindowHours).toBe(24);
-    expect(capabilitiesFor("instagram").freeFormWindowHours).toBe(24);
-  });
-
+describe("ventana de 24 h para seguimientos", () => {
   it("dentro de la ventana permite texto libre", () => {
     expect(isOutsideFreeFormWindow("whatsapp", horasAntes(23), AHORA)).toBe(false);
     expect(isOutsideFreeFormWindow("whatsapp", horasAntes(0.5), AHORA)).toBe(false);
@@ -27,8 +21,7 @@ describe("ventana de texto libre por canal", () => {
   });
 
   it("en el limite exacto todavia esta abierta", () => {
-    // Justo a las 24 h no se cierra: cerrar un segundo antes manda una plantilla sin
-    // necesidad, y eso le cuesta plata al cliente en cada conversacion.
+    // Justo a las 24 h no se cierra.
     expect(isOutsideFreeFormWindow("whatsapp", horasAntes(24), AHORA)).toBe(false);
   });
 

@@ -66,8 +66,8 @@ Guia completa, con las variables de GoTrue y lo que se rompe si se saltea un pas
 [`docs/SUPABASE-EN-VPS.md`](../../../docs/SUPABASE-EN-VPS.md). El orden importa y no es
 obvio:
 
-1. Base Postgres gestionada en Coolify (imagen `pgvector/pgvector:pg16` si se va a usar
-   el modulo propiedades).
+1. Base Postgres gestionada en Coolify (imagen `pgvector/pgvector:pg16` si algun
+   modulo usa busqueda vectorial).
 2. `npm run claves:supabase` genera el secreto JWT y las claves anonima y de servicio
    coherentes entre si. **No van a ningun repo.**
 3. `npm run auth:preparar` crea en esa base lo que Supabase trae de fabrica y un

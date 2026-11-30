@@ -33,7 +33,7 @@ agrupa las preguntas en un unico mensaje. `specs/_brief.md` es el cuestionario c
 si el brief viene muy flaco, pasale ese archivo al miembro en vez de interrogarlo por
 chat. Lo tipico que hace falta:
 
-1. **Nombre del cliente y nicho** (inmobiliaria, clinica, tienda...). Si existe
+1. **Nombre del cliente y nicho** (estudio juridico, clinica, tienda...). Si existe
    `config/plantillas/<nicho>.ts`, parte de ahi.
 2. **Dominio** para la instancia (`crm.cliente.com`, con DNS apuntando al VPS) y
    acceso a **Coolify** (URL + token) y a **Supabase** (MCP en modo cuenta, o un
@@ -58,16 +58,15 @@ modulos con tablas nuevas. Commit: `Spec de <cliente>`.
    nombre, color, ganada/perdida), `contacto.campos` (con `agente.descripcion` en los
    que el agente deba averiguar), `agente` (nombre, prompt, mensajeDerivacion).
 2. `config/modulos.json`: `{ "activos": [...] }` con los modulos que la spec pide.
-3. `public/marca/logo.png` e `icono.png` (si el cliente los dio; si no, deja los
-   genericos y anotalo en el resumen). `npm run pwa:icons`.
+3. Logo e icono en `public/marca/` (si el cliente los dio; si no, uno provisional y
+   anotalo en el resumen). `npm run pwa:icons -- --src <icono>`.
 4. Verifica: `npm run typecheck && npm run lint && npm run build`. Commit:
    `Configuracion de <cliente>`.
 
 ## 4. Construir modulos
 
 Por cada modulo nuevo que pida la spec, invoca la skill `crear-modulo`. Los que ya
-existen (`modules/propiedades`, `modules/visitas`, `modules/ejemplo` como referencia)
-solo se activan. Commit por modulo.
+existen (`modules/ejemplo` como referencia) solo se activan. Commit por modulo.
 
 ## 5. Desplegar
 

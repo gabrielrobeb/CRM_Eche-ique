@@ -33,7 +33,7 @@ Reglas para conflictos:
 | `config/`, `modules/<tuyo>/`, `public/marca/`, `specs/<cliente>/` | **tu version** (es del cliente) |
 | `src/`, `supabase/`, `scripts/`, Docker | **upstream** (es nucleo). Si lo habias tocado, mueve ese cambio a un modulo o a la config, o proponlo al original. |
 | `src/lib/modules/*.generated.ts` | cualquiera; luego `npm run modulos:registro` |
-| `modules/ejemplo/`, `modules/_plantilla/`, `modules/propiedades/`, `modules/visitas/` | upstream (son del original); si los modificaste, es una mejora para proponer |
+| `modules/ejemplo/`, `modules/_plantilla/` | upstream (son del original); si los modificaste, es una mejora para proponer |
 
 ## 4. Aplicar
 

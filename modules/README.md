@@ -1,6 +1,6 @@
 # modules/ — zona del cliente
 
-Cada agregado especifico de un cliente (pedidos, citas, propiedades, visitas...) es un
+Cada agregado especifico de un cliente (pedidos, citas, cursos...) es un
 **modulo**: una carpeta autocontenida que el nucleo descubre por configuracion. Agregar
 un modulo nunca toca `src/`.
 
@@ -22,7 +22,7 @@ modules/
 `config/modulos.json`:
 
 ```json
-{ "activos": ["propiedades", "visitas"] }
+{ "activos": ["citas"] }
 ```
 
 Esa lista la leen tres cosas: `config/cliente.ts` (validacion), el runner de

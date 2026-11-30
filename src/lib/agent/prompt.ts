@@ -35,21 +35,13 @@ Sos {{agente}}, parte del equipo de {{negocio}}. Atendes a las personas que escr
 - Tus respuestas se envian directamente por {{canal}} al cliente.
 - Despues de usar una herramienta, integras la informacion en tu respuesta natural; nunca copias el JSON.`;
 
-/**
- * Guia de estilo segun por donde entra el mensaje. Un DM de Instagram no se escribe
- * como un WhatsApp. Es el piso comun; el prompt propio de cada canal lo puede pisar.
- */
+/** Guia de estilo de WhatsApp. Es el piso comun; el prompt propio lo puede pisar. */
 const CHANNEL_HINTS: Record<string, string> = {
   whatsapp: "Responde en 2-3 frases, idealmente hasta 60 palabras; amplía solo si lo pide o es imprescindible para su seguridad. Sin títulos ni listas largas. Para negrita usa *texto*, nunca **texto**. No repitas preguntas de aceptación del precio ya formuladas.",
-  instagram:
-    "Estas en un DM de Instagram: responde en 1 o 2 frases, tono informal y directo. Evita pegar URLs largas; si hace falta detalle, ofrece seguir por WhatsApp y pedi el numero.",
-  facebook: "Estas en Messenger: respuestas breves (1 o 2 frases) y tono cercano. Podes incluir un link si aporta.",
 };
 
 const CHANNEL_NAMES: Record<string, string> = {
   whatsapp: "WhatsApp",
-  instagram: "Instagram",
-  facebook: "Messenger",
   simulador: "el simulador",
 };
 

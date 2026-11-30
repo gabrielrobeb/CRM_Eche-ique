@@ -42,7 +42,7 @@ Cliente (WhatsApp) -> wasender.dev -> POST /api/webhooks/wasender
 | Zona | Carpetas | Regla |
 |---|---|---|
 | **NUCLEO (no se toca para un cliente)** | `src/`, `supabase/`, `scripts/`, `docker/`, `Dockerfile`, `docker-compose.yml`, `next.config.ts`, `package.json` | Solo cambia con una version nueva del repo original. Si una adaptacion necesita tocarlo, es una mejora generica: se propone al repo original, no se parchea en la instancia. |
-| **ZONA DEL CLIENTE** | `config/cliente.ts`, `config/modulos.json`, `config/plantillas/`, `modules/<nombre>/`, `public/marca/`, `public/icons/`, `specs/<cliente>/`, `.env.local` (nunca al repo) | Aqui va TODO lo especifico: marca, pipeline, campos, prompt, modulos, assets, specs. |
+| **ZONA DEL CLIENTE** | `config/cliente.ts`, `config/echenique-agente.ts`, `config/modulos.json`, `modules/<nombre>/`, `public/marca/`, `public/icons/`, `specs/<cliente>/`, `.env.local` (nunca al repo) | Aqui va TODO lo especifico: marca, pipeline, campos, prompt, modulos, assets, specs. |
 | **Compartido** | `specs/CONSTITUCION.md`, `specs/_plantilla.md`, `specs/nucleo/`, `.claude/`, `docs/` | Documentacion y arnes. Se actualizan con el nucleo. |
 
 Criterio de aceptacion: cambiar nombre, logo, colores, pipeline y campos de un cliente
@@ -51,14 +51,14 @@ muestra la zona del cliente.
 
 ## Flujo one-shot (de un prompt a una instancia funcionando)
 
-Prompt tipico: *"Adapta Builder CRM para una inmobiliaria llamada Casa Sur, con modulo
-de propiedades y agendamiento de visitas, y despliegalo en mi Coolify."*
+Prompt tipico: *"Adapta Builder CRM para una clinica dental llamada Sonrisa Sur, con
+modulo de citas, y despliegalo en mi Coolify."*
 
 | Paso | Que pasa | Skill |
 |---|---|---|
 | 1. Entender | Leer el brief ([`specs/_brief.md`](specs/_brief.md) es que preguntarle al cliente); maximo 3 preguntas si falta algo critico (dominio, credenciales, nicho). | `adaptar-a-cliente` |
 | 2. Especificar | `specs/<cliente>/spec.md` desde `specs/_plantilla.md`. | `adaptar-a-cliente` |
-| 3. Configurar | `config/cliente.ts` (desde una plantilla de `config/plantillas/` o desde cero), `config/modulos.json`, `public/marca/`, `npm run pwa:icons`. | `adaptar-a-cliente` |
+| 3. Configurar | `config/cliente.ts` (desde cero), `config/modulos.json`, `public/marca/`, `npm run pwa:icons`. | `adaptar-a-cliente` |
 | 4. Construir | Modulos nuevos en `modules/` que la spec requiera. | `crear-modulo` |
 | 5. Desplegar | Proyecto Supabase, migraciones, primer admin, app en Coolify, variables, deploy. | `deploy-coolify` |
 | 6. Conectar | WhatsApp por QR (WaSender) desde Configuración → Canales. | `docs/WASENDER.md` |
@@ -94,7 +94,7 @@ un segundo. Lo que necesita base o navegador se prueba con `verificar-instancia`
 - **Version**: se sube con `npm version <nueva> --no-git-tag-version`, que actualiza
   `package.json` y `package-lock.json` a la vez. A mano se desincronizan.
 - **Commits**: uno por cambio logico, en espanol, primera linea imperativa y
-  concreta ("Agregar modulo pedidos", "Corregir ventana de 24h en Messenger"); sin
+  concreta ("Agregar modulo pedidos", "Corregir seguimiento de agenda"); sin
   backticks en el mensaje. Nunca `.env*`, `.mcp.json` ni datos reales.
 - **Specs antes que codigo**: toda funcionalidad nueva nace en `specs/` (carril
   completo si toca datos o contratos; ligero si es config, modulo o UI).
@@ -103,13 +103,16 @@ un segundo. Lo que necesita base o navegador se prueba con `verificar-instancia`
 
 - **`deliverMessage` es el unico camino de salida.** El agente, el chat y las
   plantillas pasan por ahi; el conector se elige por `conversations.provider`.
-- **La conversacion no es el contacto.** Una persona puede tener hilo de WhatsApp y de
-  Instagram; la ruta es `/conversations/[conversationId]`.
+- **La conversacion no es el contacto.** La ruta es `/conversations/[conversationId]`;
+  un contacto puede tener mas de un hilo (por ejemplo, si cambia el numero conectado).
 - **Idempotencia de mensajes**: índice único parcial sobre `messages.external_id` y claves `wasender:<numero>:<id>`. WaSender reintenta el webhook hasta recibir 2xx, y el CRM solo confirma después de persistir.
 - **La sesión de WhatsApp vive en WaSender**, no en el CRM: no hay socket ni volumen propio. El CRM solo necesita `WASENDER_TOKEN` (token del canal) y `WASENDER_WEBHOOK_SECRET`.
 - **`WASENDER_WEBHOOK_SECRET` es el secreto de firma del webhook en WaSender** (`x-wasender-signature: sha256=<hex>`). Solo administradores pueden consultar el QR o gestionar la conexión.
-- **Solo WhatsApp por QR**: no registrar proveedores anteriores ni volver a habilitar OAuth, plantillas, grupos o seguimientos automáticos. Los historiales anteriores permanecen en la base, sin transporte activo.
-- **Agente de WhatsApp** (`agent_configs`): hereda prompt y herramientas de la configuración global. Los tipos de otros canales solo conservan la lectura del historial.
+- **Solo WhatsApp por QR (WaSender)**: no hay Instagram, Messenger, plantillas de Meta ni grupos. El unico mensaje automatico no pedido es el seguimiento de agenda (30 min despues del enlace, dentro de 24 h desde el ultimo mensaje del cliente): escribir a quien no hablo es lo que hace que WhatsApp restrinja un numero.
+- **Archivos de WhatsApp**: PDF, Word e imagenes que manda el cliente se guardan en Documentos de su ficha (`guardarArchivoRecibido`), despues de responder al webhook. Requieren el almacen S3 (`S3_*`); sin el, el mensaje llega pero el archivo no se guarda y el agente no lo anuncia.
+- **Usuarios sin correo**: una cuenta `astrid` es `astrid@usuarios.invalid` en Auth (`src/lib/usuario.ts`). El login resuelve el nombre de usuario; la contrasena la cambia un admin desde Equipo.
+- **Netlify no aplica migraciones**: hay que correr `npm run db:migrar` despues de desplegar. Los barridos corren en `netlify/functions/barridos.mts` cada 5 min.
+- **Agente de WhatsApp** (`agent_configs`): hereda prompt y herramientas de la configuración global.
 - **Pausa del agente**: por conversacion (`PATCH /api/conversations/:id/agente`);
   el contacto tiene ademas un kill-switch global. `derivar_asesor` pausa solo el hilo.
 - **El proceso corre en UTC; la zona horaria sale de la configuracion.** El contenedor no
@@ -215,7 +218,7 @@ npm run admin:crear -- --email a@b.com --password 'xxxxxxxx'
 npm run seed                # datos de demostracion (via POST /api/seed/demo)
 node scripts/verificar-instancia.mjs --url https://crm.cliente.com --email ... --password ...
 Ver conexión de WhatsApp: `docs/WASENDER.md`.
-npm run pwa:icons           # iconos desde public/marca/icono.png
+npm run pwa:icons           # iconos desde public/marca/echenique.svg
 ```
 
 Variables: ver `.env.example` (cada una explicada). MCP: `.mcp.json.example` y

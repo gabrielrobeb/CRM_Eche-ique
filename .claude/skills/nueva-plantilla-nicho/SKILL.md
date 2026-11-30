@@ -13,8 +13,8 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash
 
 > Nicho / cliente de origen: $ARGUMENTS
 
-Referencia: `config/plantillas/inmobiliaria.ts` + `modules/propiedades` +
-`modules/visitas` + `specs/inmobiliaria/spec.md`.
+Referencia: `config/cliente.ts` + `config/echenique-agente.ts` + `specs/echenique/spec.md`
+(la adaptacion de Echenique Abogados).
 
 ## 1. Extraer la configuracion
 
@@ -39,7 +39,7 @@ Por cada modulo que la adaptacion creo:
 
 ## 3. Documentar
 
-- `specs/<nicho>/spec.md` (ejemplo: `specs/inmobiliaria/spec.md`): problema del
+- `specs/<nicho>/spec.md` (ejemplo: `specs/echenique/spec.md`): problema del
   nicho, pipeline, campos, prompt, modulos, criterios de aceptacion.
 - Una linea en `config/README.md` (tabla de plantillas) y en `README.md` del repo.
 - `CHANGELOG.md`: "Nuevo: plantilla <nicho>".

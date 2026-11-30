@@ -7,9 +7,7 @@ import { canAccessContactId } from "@/lib/team";
 import { requireMember } from "@/lib/api-auth";
 
 /**
- * Envio generico por conversacion: sirve para WhatsApp, Instagram y Messenger.
- * Reemplaza al `/api/whatsapp/send` del chat, que razonaba por telefono y por eso
- * bloqueaba los canales donde no hay telefono.
+ * Envio por conversacion de WhatsApp (o del simulador), siempre por deliverMessage.
  */
 
 export const dynamic = "force-dynamic";
@@ -17,12 +15,6 @@ export const dynamic = "force-dynamic";
 interface SendBody {
   conversationId?: string;
   text?: string;
-  template?: {
-    name: string;
-    language?: string;
-    components?: unknown[];
-    previewText?: string;
-  };
 }
 
 export async function POST(request: NextRequest) {
@@ -42,9 +34,9 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
-  if (!body.text?.trim() && !body.template) {
+  if (!body.text?.trim()) {
     return NextResponse.json(
-      { error: "Tenes que enviar 'text' o 'template'" },
+      { error: "Campo 'text' requerido" },
       { status: 400 }
     );
   }
@@ -61,8 +53,8 @@ export async function POST(request: NextRequest) {
 
   const result = await deliverMessage(
     body.conversationId,
-    body.template ? { template: body.template } : { text: body.text },
-    body.template ? "template" : "human"
+    { text: body.text },
+    "human"
   );
 
   if (!result.ok) {

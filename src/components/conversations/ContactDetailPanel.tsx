@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Mail, Phone, X, Check, Bot, AlertCircle, Megaphone } from "lucide-react";
+import { Mail, Phone, X, Check, Bot, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,8 +43,6 @@ interface Props {
   /** Todos los hilos del contacto, para saltar entre canales. */
   threads?: ContactThread[];
   activeConversationId?: string;
-  /** metadata de la conversacion: campos históricos de atribución ctwa_* / meta_ad_*. */
-  metadata?: unknown;
   /** Estado del agente en ESTE hilo (combinado con el kill-switch del contacto). */
   agente?: { aiEnabled: boolean; needsHuman: boolean; needsHumanReason: string | null };
 }
@@ -57,7 +55,6 @@ export function ContactDetailPanel({
   open = true,
   threads = [],
   activeConversationId,
-  metadata,
 }: Props) {
   const [tags, setTags] = useState<string[]>(contact.tags ?? []);
   const [tagDraft, setTagDraft] = useState("");
@@ -181,8 +178,6 @@ export function ContactDetailPanel({
   // cambiaria la cantidad de hooks entre renders y React tira "rendered fewer hooks".
   if (!open) return null;
 
-  const attribution = extractAttribution(metadata);
-
   return (
     <aside className="hidden lg:flex w-80 shrink-0 border-l border-border h-full flex-col bg-card">
       <div className="h-14 px-4 flex items-center border-b border-border shrink-0">
@@ -251,37 +246,6 @@ export function ContactDetailPanel({
             </div>
           )}
         </div>
-
-        {attribution && (
-          <div className="px-4 py-3 border-b border-border">
-            <div className="flex items-start gap-2 rounded-lg border border-border bg-muted/40 px-2.5 py-2">
-              <Megaphone className="h-3.5 w-3.5 shrink-0 mt-0.5 text-primary" />
-              <div className="min-w-0">
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-                  Vino de un anuncio
-                </p>
-                <p className="text-xs font-medium mt-0.5 break-words">
-                  {attribution.title}
-                </p>
-                {attribution.url && (
-                  <a
-                    href={attribution.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-[11px] text-primary hover:underline break-all"
-                  >
-                    Ver anuncio
-                  </a>
-                )}
-                {attribution.adId && (
-                  <p className="text-[10px] font-mono text-muted-foreground mt-0.5">
-                    id {attribution.adId}
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
 
         <div className="px-4 py-4 border-b border-border space-y-2.5">
           <div className="flex items-center justify-between">
@@ -460,30 +424,4 @@ export function ContactDetailPanel({
       </div>
     </aside>
   );
-}
-
-interface Attribution {
-  title: string;
-  url?: string;
-  adId?: string;
-}
-
-/**
- * Saca la atribucion de origen de la metadata del hilo.
- *
- * El historial puede contener dos familias según el origen del lead: `ctwa_*` para Click-To-WhatsApp
- * Ads y `meta_ad_*` para anuncios de Instagram/Messenger. Es información histórica que permite identificar qué aviso trajo
- * a este cliente.
- */
-function extractAttribution(metadata: unknown): Attribution | null {
-  if (!metadata || typeof metadata !== "object") return null;
-  const m = metadata as Record<string, unknown>;
-  const str = (k: string) => (typeof m[k] === "string" ? (m[k] as string) : undefined);
-
-  const title = str("meta_ad_title") ?? str("ctwa_headline");
-  const adId = str("meta_ad_id") ?? str("ctwa_source_id");
-  const url = str("ctwa_source_url");
-
-  if (!title && !adId) return null;
-  return { title: title ?? "Anuncio sin titulo", url, adId };
 }

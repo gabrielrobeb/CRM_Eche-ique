@@ -25,8 +25,7 @@ const MIN_PROMPT_LENGTH = 50;
 
 /**
  * Sin `?channel=` opera sobre la config GLOBAL (`crm_settings`), que sigue siendo el
- * fallback de todos los canales. Con `?channel=instagram` opera sobre la fila de
- * `agent_configs` de ese canal, que es lo que permite tener un agente distinto por red.
+ * fallback. Con `?channel=whatsapp` opera sobre la fila de `agent_configs` de WhatsApp.
  */
 export async function GET(request: NextRequest) {
   const auth = await requireMember();

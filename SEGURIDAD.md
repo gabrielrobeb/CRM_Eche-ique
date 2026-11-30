@@ -26,7 +26,7 @@ Lo minimo que hay que entender antes de desplegar una instancia para un cliente.
 | Rol | Que ve | Que hace |
 |---|---|---|
 | **admin** | todo | gestiona equipo, canales, agente, automatizaciones, simulador, borra hilos |
-| **asesor** (etiqueta configurable) | solo sus contactos y lo que cuelga de ellos (conversaciones, operaciones, actividades, visitas, documentos) | opera su cartera |
+| **asesor** (etiqueta configurable) | solo sus contactos y lo que cuelga de ellos (conversaciones, operaciones, actividades, documentos) | opera su cartera |
 
 - Supabase Auth dice **quien** entro; `team_members` dice **que es** y si sigue
   activo. Un usuario de Auth que no esta en `team_members` no entra (`/sin-acceso`).
@@ -63,7 +63,7 @@ que si se registrara con email. Configuracion y fallos tipicos en
   nada.
 - `authenticated` tiene **solo politicas de lectura** segun `team_members`: admin
   todo; asesor sus contactos y lo que cuelga de ellos; cada miembro sus
-  notificaciones y suscripciones push; catalogos (pipeline, plantillas, propiedades)
+  notificaciones y suscripciones push; catalogos (pipeline)
   para cualquier miembro; configuracion y credenciales solo admin; `webhook_events` y
   `whatsapp_accounts` nadie.
 - **La app no depende de RLS para escribir**: entra con `DATABASE_URL` como `postgres`

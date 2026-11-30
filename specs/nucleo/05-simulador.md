@@ -20,8 +20,7 @@ que el cliente conecte su numero.
 
 ## Escenarios
 
-1. **Demo** — El admin abre `/simulador`, elige el canal a simular (WhatsApp, Instagram
-   o Messenger), escribe como si fuera un cliente y ve la respuesta del agente en
+1. **Demo** — El admin abre `/simulador`, escribe como si fuera un cliente y ve la respuesta del agente en
    segundos. Al lado ve lo que el agente fue cambiando en el CRM: etapa, campos,
    resumen, actividades.
 2. **Bandeja** — La misma conversacion aparece en Conversaciones marcada como
@@ -29,7 +28,7 @@ que el cliente conecte su numero.
 3. **Autoverificacion** — `probar-instancia` crea una conversacion por API, manda un
    mensaje, espera la respuesta y comprueba que la etapa cambio.
 4. **Seguridad** — Un asesor no ve el menu ni puede usar las rutas (403); nada de lo
-   simulado sale por Zernio ni Meta.
+   simulado sale por WhatsApp.
 
 ## Requisitos
 

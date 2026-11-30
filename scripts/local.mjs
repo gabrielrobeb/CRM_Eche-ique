@@ -137,12 +137,10 @@ try {
       });
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      // pgvector no existe en el Postgres embebido. Es lo unico del repo que lo pide
-      // (modulo propiedades, para la busqueda por significado). Se avisa y se sigue:
-      // el resto del modulo funciona.
+      // pgvector no existe en el Postgres embebido. Si un modulo lo pide, se avisa y se
+      // sigue: el resto funciona.
       if (/extension "vector" is not available|type "vector" does not exist/i.test(msg)) {
         paso(`AVISO ${a.nombre} no se aplico: el Postgres embebido no trae pgvector.`);
-        paso("AVISO   la busqueda semantica de propiedades no anda en local; el resto si.");
         continue;
       }
       throw new Error(`${a.nombre}: ${msg}`);

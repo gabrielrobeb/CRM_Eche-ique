@@ -13,11 +13,11 @@ import { hasAgentKey, agentKeyVariable } from "@/lib/agent/provider";
 export const simulador: Conector = {
   id: "simulador",
   nombre: "Simulador",
-  canales: ["whatsapp", "instagram", "facebook"],
+  canales: ["whatsapp"],
 
   async enviar(_ctx, msg) {
     const text = msg.text?.trim();
-    if (!text && !msg.template) {
+    if (!text) {
       return { success: false, error: { message: "Mensaje vacio" } };
     }
     return { success: true, externalId: `sim:out:${crypto.randomUUID()}` };

@@ -24,7 +24,7 @@ describe("respuestas de derivación", () => {
 it("adapta negrita a WhatsApp sin cortar el texto ni cambiar enlaces", () => {
   const texto = "Consulta **$50.000 CLP**. Más en https://ejemplo.cl/a_b.\nSin **garantías**.";
   expect(formatearRespuesta(texto, "whatsapp")).toBe("Consulta *$50.000 CLP*. Más en https://ejemplo.cl/a_b.\nSin *garantías*.");
-  expect(formatearRespuesta(texto, "instagram")).toBe(texto);
+  expect(formatearRespuesta(texto, "simulador")).toBe(texto);
 });
 
 it("detecta preguntas de aceptación con montos que contienen puntos", () => {

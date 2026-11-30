@@ -1,208 +1,73 @@
-# Builder CRM
+# CRM de Echenique Abogados
 
-**CRM multicanal con agente de IA, hecho para entregarle una instancia propia a cada
-cliente.** Una bandeja para WhatsApp, Instagram y Messenger, un agente que califica
-leads y mueve el pipeline, y un arnes de Claude Code que adapta, despliega y prueba
-una instancia con un solo prompt.
+CRM de atención inicial del estudio, construido sobre **Builder CRM**. Una bandeja de
+**WhatsApp** conectada por QR a través de [wasender.dev](https://wasender.dev) y un
+**agente de IA** que atiende la primera consulta: entiende el caso, informa el valor de la
+consulta, envía el enlace de agenda, guarda los archivos que manda la persona en su ficha
+y deriva al equipo los casos urgentes.
 
-Open source, licencia **MIT**: usalo, modificalo, desplegalo para tus clientes y cobra
-por eso. Nacio dentro de la comunidad IA Builder Lab, que es donde se ensena a usarlo,
-pero no hace falta ser miembro de nada para que sea tuyo.
+- Producción: Netlify (`crm-eche-ique.netlify.app`) + Supabase.
+- Reglas del negocio: [`specs/echenique/spec.md`](specs/echenique/spec.md).
+- Prompt del agente: [`config/echenique-agente.ts`](config/echenique-agente.ts).
+- Marca, pipeline y campos: [`config/cliente.ts`](config/cliente.ts).
 
-> *"Adapta Builder CRM para una inmobiliaria llamada Casa Sur, con modulo de
-> propiedades y agendamiento de visitas, y despliegalo en mi Coolify."*
-> Claude escribe la spec, configura, construye, despliega, prueba y entrega la URL.
+## Qué hace
 
-## Que trae el nucleo
+- **Bandeja de WhatsApp**: una sola lista de conversaciones; se responde desde el CRM o
+  desde el teléfono y todo queda en el hilo.
+- **Agente**: califica la consulta, informa tarifas ($50.000 familia/civil, $70.000 penal),
+  entrega el enlace de agenda y, 30 minutos después, pregunta una vez si pudo agendar.
+  Amenazas o audiencias inminentes se derivan al equipo con un aviso de seguridad.
+- **Archivos**: PDF, Word o fotos que la persona manda por WhatsApp se guardan solos en
+  Documentos de su ficha (requiere el almacén configurado, ver abajo).
+- **Contactos, pipeline de consultas, actividades, reportes** y app instalable (PWA).
+- **Equipo** con roles admin / asesor. Las cuentas pueden tener nombre de usuario sin
+  correo (por ejemplo `astrid`); la contraseña la define un administrador.
+- **Simulador** y enlace de testeo compartible (vale 24 horas).
 
-- **Login con roles** admin y asesor (Supabase Auth): un asesor ve solo sus contactos.
-- **Bandeja** de WhatsApp con conexión por QR y respuestas del agente,
-  ventana de 24 h y plantillas de WhatsApp.
-- **Contactos** con ficha, documentos (bucket S3 opcional), campos personalizados por
-  cliente y resumen del agente.
-- **Pipeline** kanban con etapas configurables que el agente puede mover.
-- **Agente de IA** (OpenAI directo u OpenRouter, modelo por variable): lee el historial, responde por
-  el canal, actualiza la ficha, mueve etapas, registra actividades, deja un resumen y
-  deriva a una persona (pausa por conversacion).
-- **Reportes** reales por periodo y **dashboard** honesto.
-- **Ajustes**: canales, agente por canal, equipo, notificaciones push.
-- **Entrar con Google** y otros proveedores, opcional: ver [`docs/GOOGLE-AUTH.md`](docs/GOOGLE-AUTH.md).
-- **Invitaciones por correo** y "olvide mi contrasena", opcional: ver
-  [`docs/CORREO.md`](docs/CORREO.md). Sin esto, el admin crea la cuenta y pasa la
-  contrasena temporal a mano, que es como viene de fabrica.
-- **Automatizaciones** (disparador -> filtros -> acciones), **PWA** instalable.
-- **Simulador**: chatear con el agente sin ningun canal conectado (demos y
-  autoverificacion).
-- **Modulos**: todo lo especifico de un cliente vive en `modules/` y se enciende por
-  configuracion. Plantilla de nicho incluida: **inmobiliaria** (propiedades + visitas).
+## Variables (Netlify → Keys and secrets)
 
-## Requisitos
+| Variable | Para qué |
+|---|---|
+| `DATABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Base y autenticación (Supabase). |
+| `APP_BASE_URL`, `NEXT_PUBLIC_APP_URL` | URL pública del CRM. |
+| `AGENT_WORKER_SECRET` | Obligatoria. Protege el worker del agente y los barridos. |
+| `AGENT_PROVIDER`, `AGENT_MODEL`, `OPENAI_API_KEY` | Modelo del agente. |
+| `AGENDA_URL` | Enlace de agenda que entrega el agente. |
+| `WASENDER_TOKEN`, `WASENDER_WEBHOOK_SECRET` | WhatsApp. Ver [`docs/WASENDER.md`](docs/WASENDER.md). |
+| `S3_ENDPOINT`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION` | Almacén de documentos (Supabase Storage por S3). Sin esto no se guardan archivos. |
 
-- Node.js 22 y npm. **Nada mas para probarlo**: el modo local trae su propia base.
-  En Windows, clona en una ruta corta (`C:\proyectos\...`): con carpetas muy
-  anidadas, el compilador de Next falla por el limite de caracteres del sistema de
-  archivos.
-- Para una instancia de verdad: una cuenta de **Supabase** (un proyecto por cliente;
-  el plan gratuito alcanza), o tu propio Postgres mas GoTrue en el VPS (ver
-  [`docs/SUPABASE-EN-VPS.md`](docs/SUPABASE-EN-VPS.md)).
-- Para desplegar: un VPS con **Coolify** y un dominio.
-- Opcional: **OpenAI** (agente) y bucket S3 (documentos). WhatsApp se conecta por QR a traves de wasender.dev.
-- **Claude Code** con el repo abierto; ver [`CLAUDE.md`](CLAUDE.md) y
-  [`docs/MCP.md`](docs/MCP.md).
+Todas van en runtime. Explicación de cada una en [`.env.example`](.env.example).
 
-## Probarlo en tu PC (2 minutos, sin crear ninguna cuenta)
+## Operación
+
+- **Desplegar**: el deploy en Netlify se hace a mano desde su panel.
+- **Migraciones**: Netlify **no** las aplica al desplegar. Después de un deploy que trae
+  una migración nueva: `npm run db:status` y `npm run db:migrar` (con `.env.local`
+  apuntando a la base de producción).
+- **Barridos**: la función programada [`netlify/functions/barridos.mts`](netlify/functions/barridos.mts)
+  corre cada 5 minutos: reintenta mensajes sin responder, envía el seguimiento de agenda
+  y procesa automatizaciones.
+- **Salud**: `GET /api/health` → `{"ok":true,...,"db":"ok"}`.
+
+## Desarrollo
 
 ```bash
-git clone https://github.com/diegovasquez-ai/builder-crm.git && cd builder-crm
 npm install
-npm run local
+npm run local        # Postgres embebido + datos demo, sin login (no toca producción)
+npm run dev          # contra el Supabase de .env.local
+npm test && npm run typecheck && npm run lint && npm run build
 ```
 
-Y ya esta: `http://localhost:3000` con el CRM vacio, listo para tus datos. No hace
-falta Supabase, ni Docker, ni un archivo `.env`.
-
-`npm run local` levanta un **Postgres embebido** (un paquete de npm compilado a
-WebAssembly, guardado en `.local/db`), aplica las mismas migraciones que una instancia
-desplegada —con su RLS— y abre el CRM. **No hay login**: en modo
-local no hay servidor de autenticacion, asi que entras directo como administrador y el
-menu lateral te lo recuerda.
-
-| | |
-|---|---|
-| `npm run local -- --reset` | borra la base local y empieza de cero |
-| `npm run local -- --con-datos` | carga datos de demostracion en una base vacia |
-| `npm run local -- --puerto 3001` | otro puerto |
-
-Para que el **agente responda** en el simulador hace falta una clave de OpenAI:
-copia `.env.example` a `.env.local` y pone `OPENAI_API_KEY`. Sin ella el CRM
-funciona igual (los mensajes entran a la bandeja y crean el contacto), solo que nadie
-contesta del otro lado.
-
-Lo que el modo local **no** tiene, porque necesita una instancia de verdad: login,
-equipo con roles, invitaciones por correo y la busqueda semantica del modulo
-propiedades (el Postgres embebido no trae pgvector).
-
-## Con tu propio Supabase (para adaptar y desplegar)
-
-```bash
-cp .env.example .env.local        # completar al menos Supabase (4 variables)
-npm run db:migrar                 # crea tablas, RLS y el trigger del primer admin
-npm run dev                       # http://localhost:3000
-```
-
-1. Abre `/signup`: mientras no haya miembros, el registro esta abierto y **la primera
-   cuenta queda como administrador**. Despues se cierra solo.
-2. En el inicio pulsa **Cargar demo** (o `npm run seed`) para ver el CRM lleno.
-3. Abre **Simulador** y chatea con el agente (necesita `OPENAI_API_KEY`).
-4. Conecta el número desde Configuración → Canales → WhatsApp por QR. Ver [WhatsApp con WaSender](docs/WASENDER.md).
-
-Sin interfaz: `npm run admin:crear -- --email a@b.com --password 'xxxxxxxx'`.
-
-## Desplegar en Coolify
-
-Resumen (el detalle paso a paso esta en la skill `deploy-coolify`):
-
-1. Base y Auth. Dos caminos y conviene elegir antes de empezar:
-   - **Supabase cloud**, un proyecto por cliente. Mas rapido, con panel y respaldos; el
-     plan gratuito pausa los proyectos inactivos.
-   - **Autoalojados en el mismo Coolify** (Postgres + GoTrue): sin cuenta de Supabase,
-     sin pausas y sin costo por cliente, pero los respaldos son tuyos. Es el camino de
-     la instancia de demostracion. Guia:
-     [`docs/SUPABASE-EN-VPS.md`](docs/SUPABASE-EN-VPS.md).
-
-   Despues, desde tu maquina: `npm run db:migrar` y `npm run admin:crear`.
-2. En Coolify: aplicacion desde el repo (build pack **Dockerfile**, puerto 3000,
-   dominio) y las variables de [`.env.example`](.env.example), **todas en runtime**. No
-   hace falta marcar ninguna como "Build Variable": desde 1.2.2 el servidor le pasa al
-   navegador la configuracion publica en tiempo de ejecucion, asi que la misma imagen
-   sirve para cualquier instancia. El `Dockerfile` igual acepta las `NEXT_PUBLIC_*` como
-   build args, por si construis en una plataforma que las hornea (Vercel).
-3. Deploy. Las migraciones corren solas al arrancar el contenedor.
-4. `curl https://<dominio>/api/health` -> `{"ok":true,"version":"<la del package.json>","db":"ok"}`.
-5. `node scripts/seed-demo.mjs --url https://<dominio>` y
-   `node scripts/verificar-instancia.mjs --url https://<dominio> --email ... --password ...`.
-
-Tambien funciona con `docker compose up -d --build` (solo la app; la base es
-Supabase) o en Vercel (`vercel.json` + barridos por GitHub Actions).
-
-## Adaptarlo a un cliente (sin tocar el nucleo)
-
-Zona del cliente: `config/cliente.ts` (marca, pipeline, campos, agente),
-`config/modulos.json`, `modules/<nombre>/`, `public/marca/`, `specs/<cliente>/`.
-Nucleo: `src/`, `supabase/`, `scripts/`, Docker. Reglas en
-[`specs/CONSTITUCION.md`](specs/CONSTITUCION.md).
-
-```ts
-// config/cliente.ts
-import { plantillaInmobiliaria } from "./plantillas/inmobiliaria";
-export default definirConfig({ ...plantillaInmobiliaria, marca: { ...plantillaInmobiliaria.marca, nombre: "Casa Sur" } });
-```
-
-`config/modulos.json`: `{ "activos": ["propiedades", "visitas"] }` -> `npm run db:migrar`.
-
-Con Claude Code: abre el repo y pide la adaptacion en lenguaje natural; la skill
-`adaptar-a-cliente` sigue el flujo entender -> especificar -> configurar -> construir ->
-desplegar -> probar -> entregar. Para un modulo nuevo: `crear-modulo`. Para una
-plantilla nueva: `nueva-plantilla-nicho`.
-
-## Estructura
-
-```
-config/            zona del cliente: cliente.ts, modulos.json, plantillas/
-modules/           modulos (ejemplo, propiedades, visitas, _plantilla)
-public/marca/      logo e icono del cliente
-specs/             constitucion, plantilla de spec, specs del nucleo y del cliente
-tests/             invariantes que fallan en silencio (firma, ventana 24h, roles)
-.local/            base embebida del modo local (no se versiona)
-src/               nucleo (app, lib, components, db)
-supabase/          migraciones del nucleo (base, RLS, primer admin)
-scripts/           migrar, crear-admin, seed-demo, verificar-instancia
-docker/, Dockerfile, docker-compose.yml
-.claude/skills/    el arnes: 7 skills del flujo one-shot
-docs/              MCP, agente, Supabase en tu VPS, entrar con Google, correo
-```
-
-## Scripts
-
-| Comando | Que hace |
-|---|---|
-| `npm run local` | **probarlo en tu PC sin cuentas**: Postgres embebido, sin login |
-| `npm run dev` / `build` / `start` | desarrollo contra tu Supabase, build, servidor |
-| `npm test` | invariantes del nucleo (vitest, sin base ni red, ~1 s) |
-| `npm run typecheck` / `lint` | gate tecnico (CI corre los tres + build) |
-| `npm run db:migrar` / `db:status` | migraciones del nucleo + modulos activos |
-| `npm run admin:crear -- --email --password` | crea o promueve un administrador |
-| `npm run claves:supabase` / `auth:preparar` | base y Auth en tu propio VPS, sin Supabase cloud |
-| `npm run seed` | datos de demostracion (`POST /api/seed/demo`) |
-| `npm run verificar -- --url ...` | autoverificacion de una instancia |
-| WhatsApp por QR | Ver [WhatsApp con WaSender](docs/WASENDER.md) |
-| `npm run pwa:icons` | iconos de la PWA desde `public/marca/icono.png` |
-| `npm run sync:tokko` | catalogo del modulo propiedades desde Tokko |
-
-## Versiones
-
-La version corre en `package.json`, se ve en `/api/health` y al pie del menu. SemVer
-desde el punto de vista de quien opera una instancia:
-
-| | Cuando sube |
-|---|---|
-| **Mayor** (`2.0.0`) | Hay que hacer algo a mano al actualizar (variable nueva obligatoria, cambio del contrato de modulos o de conectores). |
-| **Menor** (`1.1.0`) | Funciones nuevas. Actualizar es mergear y redesplegar. |
-| **Parche** (`1.0.1`) | Arreglos. Actualizar es mergear y redesplegar. |
-
-Como traer una version nueva a una instancia adaptada: [`ACTUALIZAR.md`](ACTUALIZAR.md).
-Cambios por version: [`CHANGELOG.md`](CHANGELOG.md). Secretos, roles y RLS:
-[`SEGURIDAD.md`](SEGURIDAD.md).
+Guía para trabajar con Claude Code: [`CLAUDE.md`](CLAUDE.md). Secretos, roles y RLS:
+[`SEGURIDAD.md`](SEGURIDAD.md). Cambios: [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Licencia
 
-**MIT.** Copyright (c) 2026 Diego Vásquez. Podes usarlo, copiarlo, modificarlo,
-desplegarlo para tus clientes, cobrar por eso y distribuirlo. La unica condicion es
-conservar el aviso de copyright. Sin garantia: quien despliega una instancia es
-responsable de sus datos, de sus credenciales y de lo que el agente le responda a las
-personas que escriben. El texto completo esta en [`LICENSE`](LICENSE).
+**MIT.** Builder CRM es Copyright (c) 2026 Diego Vásquez; se conserva su aviso de
+copyright. Sin garantía: quien despliega una instancia es responsable de sus datos, de
+sus credenciales y de lo que el agente le responda a las personas que escriben. El texto
+completo está en [`LICENSE`](LICENSE).
 
-Nacio como fork de [auto-crm](https://github.com/Hainrixz/auto-crm), tambien MIT; su
-aviso de copyright se conserva en [`NOTICE`](NOTICE), junto con el de las dependencias.
-La arquitectura de entrega para agencias toma ideas de
-[vocero-crm](https://github.com/kevinrivm/vocero-crm).
+Builder CRM nació como fork de [auto-crm](https://github.com/Hainrixz/auto-crm), también
+MIT; su aviso se conserva en [`NOTICE`](NOTICE), junto con el de las dependencias.

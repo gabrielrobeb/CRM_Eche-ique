@@ -36,14 +36,14 @@ import type { ValoresCampos } from "@/lib/config/campos";
 
 const PERSONAS = [
   { name: "Valentina Rojas", email: "valentina.rojas@ejemplo.com", phone: "+56 9 7000 0001", company: null, source: "whatsapp" },
-  { name: "Matias Fuentes", email: "matias.fuentes@ejemplo.com", phone: "+56 9 7000 0002", company: "Fuentes y Cia", source: "instagram" },
+  { name: "Matias Fuentes", email: "matias.fuentes@ejemplo.com", phone: "+56 9 7000 0002", company: "Fuentes y Cia", source: "redes_sociales" },
   { name: "Camila Herrera", email: "camila.herrera@ejemplo.com", phone: "+56 9 7000 0003", company: null, source: "website" },
   { name: "Joaquin Paredes", email: "joaquin.paredes@ejemplo.com", phone: "+56 9 7000 0004", company: "Paredes Hnos", source: "referido" },
-  { name: "Antonia Vidal", email: "antonia.vidal@ejemplo.com", phone: "+56 9 7000 0005", company: null, source: "facebook" },
+  { name: "Antonia Vidal", email: "antonia.vidal@ejemplo.com", phone: "+56 9 7000 0005", company: null, source: "redes_sociales" },
   { name: "Benjamin Soto", email: "benjamin.soto@ejemplo.com", phone: "+56 9 7000 0006", company: "Soto Inversiones", source: "whatsapp" },
   { name: "Isidora Munoz", email: "isidora.munoz@ejemplo.com", phone: "+56 9 7000 0007", company: null, source: "formulario" },
   { name: "Tomas Carvajal", email: "tomas.carvajal@ejemplo.com", phone: "+56 9 7000 0008", company: null, source: "whatsapp" },
-  { name: "Florencia Araya", email: "florencia.araya@ejemplo.com", phone: "+56 9 7000 0009", company: "Araya Consultores", source: "instagram" },
+  { name: "Florencia Araya", email: "florencia.araya@ejemplo.com", phone: "+56 9 7000 0009", company: "Araya Consultores", source: "referido" },
   { name: "Lucas Pizarro", email: "lucas.pizarro@ejemplo.com", phone: "+56 9 7000 0010", company: null, source: "evento" },
   { name: "Martina Salazar", email: "martina.salazar@ejemplo.com", phone: "+56 9 7000 0011", company: null, source: "website" },
   { name: "Diego Contreras", email: "diego.contreras@ejemplo.com", phone: "+56 9 7000 0012", company: "Contreras SpA", source: "whatsapp" },
@@ -51,10 +51,7 @@ const PERSONAS = [
 
 /**
  * Valores de relleno para los campos de texto del contacto. Genericos a proposito: el
- * nicho los aporta en `config.demo.valoresTexto` (la plantilla de inmobiliaria pone
- * comunas, una clinica pondria especialidades). Hasta 2.0.1 aca habia comunas de
- * Santiago escritas a mano, asi que adaptar el CRM a otro rubro obligaba a editar el
- * nucleo.
+ * nicho los aporta en `config.demo.valoresTexto` (en esta instancia, en config/cliente.ts).
  */
 const VALORES_TEXTO_GENERICOS = ["Centro", "Norte", "Sur", "Oriente", "Poniente", "Zona 1", "Zona 2", "Zona 3"];
 
@@ -86,7 +83,7 @@ function valorDemo(campo: CampoConfig, i: number): ValoresCampos[string] {
  * Conversaciones de ejemplo para la bandeja, GENERICAS: sirven para cualquier rubro.
  *
  * Son las que se ven si `config.demo.conversaciones` no esta definido. Un nicho pone
- * las suyas ahi (ver `config/plantillas/inmobiliaria.ts`) y estas no se usan. Cubren lo
+ * las suyas ahi (ver `config/cliente.ts`) y estas no se usan. Cubren lo
  * que hay que mostrar en una demostracion: el agente califica, responde un precio,
  * agenda, y en una deriva a una persona del equipo.
  */
@@ -247,13 +244,10 @@ async function sembrarNucleo(r: ResultadoSeed) {
   }
 
   // Conversaciones por el simulador: se pueden responder y el agente contesta.
-  const canales = ["whatsapp", "instagram", "whatsapp", "facebook", "whatsapp", "instagram"] as const;
-  // La lista de canales se recorre en ciclo: un nicho puede traer mas o menos
-  // conversaciones que las seis genericas y `canales[i]` quedaria indefinido.
   const listaGuiones = guiones();
   for (let i = 0; i < listaGuiones.length && i < creados.length; i++) {
     const contacto = creados[i];
-    const canal = canales[i % canales.length];
+    const canal = "whatsapp" as const;
     const externalId = `demo:${contacto.id}`;
     await linkExtraIdentity(contacto.id, canal, externalId, null);
     const conv = await upsertConversation({
@@ -265,7 +259,7 @@ async function sembrarNucleo(r: ResultadoSeed) {
       externalId,
       participantId: externalId,
       participantName: contacto.name,
-      participantHandle: canal === "instagram" ? contacto.name.toLowerCase().replace(/\s+/g, ".") : null,
+      participantHandle: null,
       participantPicture: null,
     });
     r.conversaciones++;

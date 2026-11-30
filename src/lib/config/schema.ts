@@ -45,8 +45,8 @@ export const esquemaMarca = z.object({
   /** Una frase: aparece en el login y en la descripcion de la PWA. */
   descripcion: z.string().max(200).default("CRM multicanal con agente de IA."),
   /** Rutas publicas (dentro de public/marca/). */
-  logo: z.string().min(1).default("/marca/logo.png"),
-  icono: z.string().min(1).default("/marca/icono.png"),
+  logo: z.string().min(1).default("/marca/echenique.svg"),
+  icono: z.string().min(1).default("/marca/echenique.svg"),
   /** Color de los botones y acciones primarias. */
   colorPrimario: hex.default("#2E4A47"),
   /** Color de fondo del sidebar y de la barra del telefono (theme_color). */
@@ -137,7 +137,6 @@ export const esquemaAgente = z.object({
 export const esquemaModulosNucleo = z.object({
   automatizaciones: z.boolean().default(true),
   actividades: z.boolean().default(true),
-  plantillas: z.boolean().default(true),
   push: z.boolean().default(true),
   reportes: z.boolean().default(true),
   /** Simulador de conversaciones (solo admin). */
@@ -149,9 +148,7 @@ export const esquemaModulosNucleo = z.object({
  * conversaciones genericas, que sirven para cualquier rubro pero no lucen para ninguno.
  *
  * Existe porque los guiones de la bandeja son lo primero que ve un cliente en una
- * demostracion, y estaban escritos a mano en `src/lib/seed-demo.ts` con contenido de
- * inmobiliaria. Adaptar el CRM a una clinica obligaba a editar el nucleo, que es
- * justo lo que la constitucion prohibe.
+ * demostracion, y cada rubro necesita los suyos sin editar el nucleo.
  */
 const esquemaDemo = z.object({
   /**
@@ -230,7 +227,6 @@ export const esquemaConfig = z.object({
       nucleo: esquemaModulosNucleo.default({
         automatizaciones: true,
         actividades: true,
-        plantillas: true,
         push: true,
         reportes: true,
         simulador: true,
@@ -242,7 +238,6 @@ export const esquemaConfig = z.object({
       nucleo: {
         automatizaciones: true,
         actividades: true,
-        plantillas: true,
         push: true,
         reportes: true,
         simulador: true,
