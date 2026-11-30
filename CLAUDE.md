@@ -94,7 +94,7 @@ un segundo. Lo que necesita base o navegador se prueba con `verificar-instancia`
 - **Version**: se sube con `npm version <nueva> --no-git-tag-version`, que actualiza
   `package.json` y `package-lock.json` a la vez. A mano se desincronizan.
 - **Commits**: uno por cambio logico, en espanol, primera linea imperativa y
-  concreta ("Agregar modulo pedidos", "Corregir seguimiento de agenda"); sin
+  concreta ("Agregar modulo pedidos", "Corregir enlace de agenda"); sin
   backticks en el mensaje. Nunca `.env*`, `.mcp.json` ni datos reales.
 - **Specs antes que codigo**: toda funcionalidad nueva nace en `specs/` (carril
   completo si toca datos o contratos; ligero si es config, modulo o UI).
@@ -108,7 +108,7 @@ un segundo. Lo que necesita base o navegador se prueba con `verificar-instancia`
 - **Idempotencia de mensajes**: índice único parcial sobre `messages.external_id` y claves `wasender:<numero>:<id>`. WaSender reintenta el webhook hasta recibir 2xx, y el CRM solo confirma después de persistir.
 - **La sesión de WhatsApp vive en WaSender**, no en el CRM: no hay socket ni volumen propio. El CRM solo necesita `WASENDER_TOKEN` (token del canal) y `WASENDER_WEBHOOK_SECRET`.
 - **`WASENDER_WEBHOOK_SECRET` es el secreto de firma del webhook en WaSender** (`x-wasender-signature: sha256=<hex>`). Solo administradores pueden consultar el QR o gestionar la conexión.
-- **Solo WhatsApp por QR (WaSender)**: no hay Instagram, Messenger, plantillas de Meta ni grupos. El unico mensaje automatico no pedido es el seguimiento de agenda (30 min despues del enlace, dentro de 24 h desde el ultimo mensaje del cliente): escribir a quien no hablo es lo que hace que WhatsApp restrinja un numero.
+- **Solo WhatsApp por QR (WaSender)**: no hay Instagram, Messenger, plantillas de Meta ni grupos. El CRM solo responde: no manda recordatorios ni mensajes que la persona no pidio (escribir a quien no hablo es lo que hace que WhatsApp restrinja un numero). La agenda propia del CRM esta pendiente; por ahora el agente solo entrega `AGENDA_URL`.
 - **Archivos de WhatsApp**: PDF, Word e imagenes que manda el cliente se guardan en Documentos de su ficha (`guardarArchivoRecibido`), despues de responder al webhook. Requieren el almacen S3 (`S3_*`); sin el, el mensaje llega pero el archivo no se guarda y el agente no lo anuncia.
 - **Usuarios sin correo**: una cuenta `astrid` es `astrid@usuarios.invalid` en Auth (`src/lib/usuario.ts`). El login resuelve el nombre de usuario; la contrasena la cambia un admin desde Equipo.
 - **Netlify no aplica migraciones**: hay que correr `npm run db:migrar` despues de desplegar. Los barridos corren en `netlify/functions/barridos.mts` cada 5 min.

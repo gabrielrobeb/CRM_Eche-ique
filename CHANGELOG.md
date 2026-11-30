@@ -8,10 +8,10 @@ mayor = pasos manuales, menor = funciones nuevas, parche = arreglos.
 
 - **Archivos por WhatsApp**: PDF, Word e imágenes que manda el cliente se guardan solos en
   Documentos de su ficha (requiere `S3_*`). El agente acusa recibo sin decir que los leyó.
-- **Seguimiento de agenda** también por WhatsApp (WaSender): una vez, 30 min después del
-  enlace, solo dentro de 24 h desde el último mensaje del cliente.
+- **Sin seguimiento de agenda**: se elimina el recordatorio "¿Pudiste agendar?" y su tabla
+  `booking_followups`. El agente solo entrega el enlace; la agenda propia del CRM vendrá aparte.
 - **Barridos en Netlify**: `netlify/functions/barridos.mts` cada 5 min (reintentos del
-  agente, seguimiento y automatizaciones). Reemplaza la función que corría cada minuto.
+  agente y automatizaciones). Reemplaza la función que corría cada minuto.
 - **Usuarios sin correo**: el equipo puede tener cuentas con nombre de usuario; el admin
   define o cambia su contraseña desde Equipo.
 - Enlace de testeo válido por 24 horas (antes 7 días). Next.js 16.4.6.

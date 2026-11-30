@@ -1,12 +1,11 @@
 // Barridos programados de Netlify. Netlify no mantiene un proceso vivo, asi que lo que en
 // Coolify hace src/lib/barridos.ts aqui lo hace esta funcion cada 5 minutos:
 //  - /api/agent/process: responde mensajes cuyo disparo del agente fallo.
-//  - /api/agent/seguimiento-agenda: envia el "¿Pudiste agendar?" a los 30 min del enlace.
 //  - /api/automations/process: corridas de automatizaciones pendientes.
 // Sin dependencias adicionales: Netlify inyecta estas variables al ejecutar la funcion.
 declare const Netlify: { env: { get(name: string): string | undefined } };
 
-const RUTAS = ["/api/agent/process", "/api/agent/seguimiento-agenda", "/api/automations/process"];
+const RUTAS = ["/api/agent/process", "/api/automations/process"];
 
 export default async function barridos() {
   const base = Netlify.env.get("APP_BASE_URL") || Netlify.env.get("NEXT_PUBLIC_APP_URL");

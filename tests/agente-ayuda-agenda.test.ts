@@ -4,7 +4,7 @@ import { DERIVACION_AYUDA, DERIVACION_HORARIO } from "@/lib/agent/asistencia-age
 const mock = vi.hoisted(() => ({ select: vi.fn(), create: vi.fn(), execute: vi.fn(), deliver: vi.fn(), schedule: vi.fn(), historial: [] as Array<{ direction: string; body: string }> }));
 vi.mock("@/db", () => ({ db: { select: mock.select, update: vi.fn(() => ({ set: () => ({ where: async () => {} }) })) } }));
 vi.mock("@/lib/config", () => ({ getConfig: () => ({ agente: { agenda: {
-  asistenciaEquipo: true, campoArea: "area_juridica", tarifas: { Familia: 50000 }, seguimiento: { minutos: 30 },
+  asistenciaEquipo: true, campoArea: "area_juridica", tarifas: { Familia: 50000 },
 }, mensajeDerivacion: "Dejé tu solicitud para el equipo." }, roles: { etiquetaAsesor: "Asesor" } }) }));
 vi.mock("@/lib/channels/deliver", () => ({ getConversationRow: async () => ({ id: "hilo", contactId: "contacto", channel: "whatsapp", provider: "simulador", aiEnabled: true }), deliverMessage: mock.deliver }));
 vi.mock("@/lib/team", () => ({ listMembers: async () => [], displayName: () => "" }));
@@ -12,7 +12,6 @@ vi.mock("@/lib/agent/config", () => ({ getAgentConfig: async () => ({ enabled: t
 vi.mock("@/lib/agent/prompt", () => ({ renderContexto: async () => "", renderSystemPrompt: (p: string) => p }));
 vi.mock("@/lib/agent/provider", () => ({ getAgentClient: () => ({ chat: { completions: { create: mock.create } } }), getAgentModel: () => "modelo", hasAgentKey: () => true, opcionesRazonamiento: () => ({}) }));
 vi.mock("@/lib/agent/tools", () => ({ getEnabledToolDefinitions: async () => [{ type: "function", function: { name: "derivar_asesor" } }], executeTool: mock.execute }));
-vi.mock("@/lib/agent/seguimiento-agenda", () => ({ programarSeguimientoAgenda: mock.schedule }));
 import { runAgentForConversation } from "@/lib/agent";
 
 beforeEach(() => {
@@ -50,20 +49,6 @@ it("respeta el rechazo explícito a la derivación", async () => {
   mock.historial = [{ direction: "in", body: "No sé agendar, pero no quiero que me deriven" }];
   expect(await runAgentForConversation("hilo")).toMatchObject({ ok: true });
   expect(mock.execute).not.toHaveBeenCalled();
-});
-
-it("activa el seguimiento después de entregar el enlace y no si el envío falla", async () => {
-  mock.historial = [{ direction: "in", body: "Quiero agendar" }];
-  await runAgentForConversation("hilo");
-  expect(mock.schedule).toHaveBeenCalledWith("hilo", "saliente", expect.stringContaining("https://agenda.example/consulta"));
-  expect(mock.deliver.mock.invocationCallOrder[0]).toBeLessThan(mock.schedule.mock.invocationCallOrder[0]);
-});
-
-it("no programa seguimiento tras un envío fallido", async () => {
-  mock.historial = [{ direction: "in", body: "Quiero agendar" }];
-  mock.deliver.mockResolvedValue({ ok: false, messageId: "fallido", error: "timeout" });
-  expect(await runAgentForConversation("hilo")).toMatchObject({ ok: false });
-  expect(mock.schedule).not.toHaveBeenCalled();
 });
 
 it("impide que una respuesta del modelo ofrezca cuotas para la consulta", async () => {

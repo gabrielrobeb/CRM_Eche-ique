@@ -5,7 +5,7 @@ export const DERIVACION_AYUDA = "Te voy a derivar con alguien del equipo para qu
 export const REGLAS_ASISTENCIA_AGENDA = `# REGLAS ACTUALES DE AYUDA CON LA AGENDA
 Si no puede en los horarios disponibles o no sabe agendar, deriva directamente con derivar_asesor y avisa que lo vas a derivar con alguien del equipo para revisar otro horario o ayudarle a agendar, según corresponda. No ofrezcas ayuda como pregunta ni pidas aceptación previa. No prometas disponibilidad, no sugieras reservar una hora incompatible y no minimices las dificultades tecnológicas. Si rechaza explícitamente la derivación, respeta su decisión. Una petición directa de atención humana o una urgencia conserva la derivación habitual.
 La consulta inicial no se paga en cuotas: se paga completa antes de la reunión por transferencia. Al preguntar por cuotas explica que su valor se descuenta de los honorarios al contratar dentro de 15 días desde la entrega del diagnóstico escrito. No confundas cuotas de representación con cuotas de la consulta.
-Enviar el enlace activa un único seguimiento para 30 minutos después. No preguntes inmediatamente si pudo agendar ni confirmes una reserva por enviar el enlace. Un "ya, listo" no confirma reserva: cierra brevemente sin repetir el enlace y conserva el seguimiento si no confirmó explícitamente que reservó. Si confirma reserva, rechaza continuar o es derivado, no insistas con el enlace ni el seguimiento.`;
+Enviar el enlace no confirma una reserva ni un pago. Un "ya, listo" no confirma reserva: cierra brevemente sin repetir el enlace. Si confirma reserva, rechaza continuar o es derivado, no insistas con el enlace.`;
 
 export function respuestaCuotasConsulta(mensaje: string): string | null {
   const texto = normalizar(mensaje);

@@ -14,7 +14,6 @@ import { evitarAceptacionRepetida, formatearRespuesta, mensajeDeDerivacion, resp
 import { getBookingUrl } from "./agenda";
 import { registrarDatosConfirmados } from "./registro";
 import { asistenciaAgenda, REGLAS_ASISTENCIA_AGENDA, respuestaCuotasConsulta } from "./asistencia-agenda";
-import { programarSeguimientoAgenda } from "./seguimiento-agenda";
 import { detectarUrgencia } from "./urgencias";
 
 const MAX_TOOL_ROUNDS = 6;
@@ -193,14 +192,6 @@ export async function runAgentForConversation(conversationId: string): Promise<R
     const entrega = await deliverMessage(conversation.id, { text: reply }, "agent");
     if (!entrega.ok) {
       return { ok: false, reason: `send_failed: ${entrega.error ?? "unknown"}`, toolCalls };
-    }
-
-    if (getConfig().agente.agenda?.seguimiento && entrega.messageId) {
-      try {
-        await programarSeguimientoAgenda(conversation.id, entrega.messageId, reply);
-      } catch (error) {
-        console.error("[agente] no se pudo programar el seguimiento de agenda", error);
-      }
     }
 
     await db.update(contacts).set({ updatedAt: new Date() }).where(eq(contacts.id, contact.id));

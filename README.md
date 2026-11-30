@@ -15,8 +15,8 @@ y deriva al equipo los casos urgentes.
 
 - **Bandeja de WhatsApp**: una sola lista de conversaciones; se responde desde el CRM o
   desde el teléfono y todo queda en el hilo.
-- **Agente**: califica la consulta, informa tarifas ($50.000 familia/civil, $70.000 penal),
-  entrega el enlace de agenda y, 30 minutos después, pregunta una vez si pudo agendar.
+- **Agente**: califica la consulta, informa tarifas ($50.000 familia/civil, $70.000 penal) y
+  entrega el enlace de agenda.
   Amenazas o audiencias inminentes se derivan al equipo con un aviso de seguridad.
 - **Archivos**: PDF, Word o fotos que la persona manda por WhatsApp se guardan solos en
   Documentos de su ficha (requiere el almacén configurado, ver abajo).
@@ -46,8 +46,7 @@ Todas van en runtime. Explicación de cada una en [`.env.example`](.env.example)
   una migración nueva: `npm run db:status` y `npm run db:migrar` (con `.env.local`
   apuntando a la base de producción).
 - **Barridos**: la función programada [`netlify/functions/barridos.mts`](netlify/functions/barridos.mts)
-  corre cada 5 minutos: reintenta mensajes sin responder, envía el seguimiento de agenda
-  y procesa automatizaciones.
+  corre cada 5 minutos: reintenta mensajes sin responder y procesa automatizaciones.
 - **Salud**: `GET /api/health` → `{"ok":true,...,"db":"ok"}`.
 
 ## Desarrollo

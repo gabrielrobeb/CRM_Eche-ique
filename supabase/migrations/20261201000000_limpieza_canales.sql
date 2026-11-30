@@ -21,3 +21,6 @@ ALTER TABLE public.messages ALTER COLUMN provider SET DEFAULT 'wasender';
 
 -- Configuraciones del agente de canales que ya no existen.
 DELETE FROM public.agent_configs WHERE channel <> 'whatsapp';
+
+-- Seguimiento automatico de agenda retirado: el agente solo entrega el enlace.
+DROP TABLE IF EXISTS public.booking_followups;

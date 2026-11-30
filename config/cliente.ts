@@ -99,7 +99,6 @@ export default definirConfig({
     agenda: {
       campoArea: "area_juridica", tarifas: { Familia: 50000, Civil: 50000, Penal: 70000 },
       asistenciaEquipo: true,
-      seguimiento: { minutos: 30, mensaje: "¿Pudiste agendar tu consulta?", campoEstado: "estado_cita", estadosFinales: ["Agendada", "Realizada", "Cancelada"] },
     },
     mensajesDerivacion: {
       riesgo_personal: "Tu seguridad es lo primero. Si hay peligro inmediato, llama al 133 de Carabineros; para orientación por violencia intrafamiliar, al Fono Familia 149. No esperes nuestra respuesta ante una emergencia. Te voy a derivar con alguien del equipo para que revise tu situación con prioridad.",
