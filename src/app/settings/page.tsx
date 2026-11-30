@@ -22,6 +22,7 @@ import { ChannelsSettings } from "@/components/settings/ChannelsSettings";
 import { TeamSettings } from "@/components/settings/TeamSettings";
 import Link from "next/link";
 import { PushSettings } from "@/components/settings/PushSettings";
+import { CerrarSesion } from "@/components/settings/CerrarSesion";
 
 export default function SettingsPage() {
   const [stages, setStages] = useState<
@@ -201,6 +202,8 @@ export default function SettingsPage() {
             </p>
           </CardContent>
         </Card>
+
+        <CerrarSesion />
       </div>
     </div>
   );
