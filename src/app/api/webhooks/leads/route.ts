@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { modoLocal } from "@/lib/modo-local";
 import { emitContactCreated } from "@/lib/contacts/events";
 import { db } from "@/db";
 import { contacts, activities, crmSettings } from "@/db/schema";
@@ -81,7 +83,7 @@ function extractFields(
  * intermediario... Publico por el prefijo /api/webhooks; se protege con
  * LEADS_WEBHOOK_SECRET (header `x-webhook-secret`). Si la variable esta vacia, se
  * acepta el secreto guardado en crm_settings (clave `webhook_secret`); sin ninguno de
- * los dos, el endpoint queda abierto (solo para pruebas).
+ * los dos responde 503 (falla cerrado). Solo en modo local queda abierto.
  */
 export const dynamic = "force-dynamic";
 
@@ -96,9 +98,19 @@ export async function POST(request: NextRequest) {
     secreto = stored?.value ?? "";
   }
 
+  // Falla CERRADO: sin secreto configurado el endpoint no acepta nada (salvo en modo
+  // local). Antes quedaba abierto y cualquiera con la URL podia crear contactos.
+  if (!secreto && !modoLocal()) {
+    return NextResponse.json(
+      { error: "Webhook de leads desactivado: falta LEADS_WEBHOOK_SECRET" },
+      { status: 503 }
+    );
+  }
   if (secreto) {
-    const secretHeader = request.headers.get("x-webhook-secret");
-    if (!secretHeader || secretHeader !== secreto) {
+    const secretHeader = request.headers.get("x-webhook-secret") ?? "";
+    const a = Buffer.from(secretHeader);
+    const b = Buffer.from(secreto);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
       return NextResponse.json(
         { error: "Secret invalido o faltante" },
         { status: 401 }
