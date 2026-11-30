@@ -159,7 +159,7 @@ export function Simulador() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         <div className="lg:col-span-3 flex flex-wrap items-center gap-3">
           <Button variant="outline" onClick={compartir} disabled={compartiendo}>{compartiendo ? "Generando…" : "Crear enlace para el cliente"}</Button>
-          <p className="text-sm text-muted-foreground">Solo chat, sin acceso al CRM. Válido por 7 días.</p>
+          <p className="text-sm text-muted-foreground">Solo chat, sin acceso al CRM. Válido por 24 horas.</p>
           {enlace && <div className="flex w-full flex-wrap items-center gap-2"><Input aria-label="Enlace de prueba para el cliente" readOnly value={enlace} onFocus={(event) => event.target.select()} className="min-w-0 flex-1" /><Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(enlace); toast.success("Enlace copiado"); } catch { toast.message("Selecciona el enlace y cópialo manualmente."); } }}>Copiar enlace</Button></div>}
         </div>
         <Card className="lg:col-span-2 flex flex-col min-h-[560px]">

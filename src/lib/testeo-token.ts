@@ -6,7 +6,7 @@ function secreto() {
   return value;
 }
 
-export function firmarTesteo(scope: string, expires = Date.now() + 7 * 86400000) {
+export function firmarTesteo(scope: string, expires = Date.now() + 24 * 3600_000) {
   const payload = Buffer.from(JSON.stringify({ scope, expires })).toString("base64url");
   return `${payload}.${createHmac("sha256", secreto()).update(payload).digest("base64url")}`;
 }
