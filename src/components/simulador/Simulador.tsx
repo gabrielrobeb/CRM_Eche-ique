@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { CamposPersonalizadosLista } from "@/components/contacts/CamposPersonalizados";
-import { CHANNELS, CHANNEL_LABELS, type Channel } from "@/lib/channels/types";
+import { ACTIVE_CHANNELS, CHANNEL_LABELS, type Channel } from "@/lib/channels/types";
 import { CHANNEL_COLORS, ChannelIcon } from "@/components/icons/channels";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -170,7 +170,7 @@ export function Simulador() {
             </CardTitle>
             <div className="flex items-center gap-2">
               <div className="flex gap-1">
-                {CHANNELS.map((c) => (
+                {ACTIVE_CHANNELS.map((c) => (
                   <button
                     key={c}
                     type="button"

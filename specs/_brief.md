@@ -57,7 +57,7 @@ que pasara. Esto es lo que mas influye en el resultado: de aqui sale el prompt.
 | Base de datos | Proyecto de Supabase, o el MCP de Supabase en modo cuenta para crearlo | No hay instancia |
 | Hosting | URL y token de Coolify | Se arma todo pero no se despliega |
 | El agente | Clave de OpenRouter | La demo levanta sin IA: el agente no responde |
-| Canales | Credenciales de Zernio | La demo funciona con el simulador; WhatsApp, Instagram y Messenger se conectan despues con `conectar-zernio` |
+| Canales | WhatsApp por QR | Desplegar el bridge propio y vincular desde Configuración → Canales |
 
 Los tres primeros conviene tenerlos antes de empezar. Los canales pueden esperar: una
 instancia se entrega y se demuestra con el simulador.

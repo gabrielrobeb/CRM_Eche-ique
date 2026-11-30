@@ -7,6 +7,7 @@ import { conectorParaConversacion } from "./conectores";
 import type { ConversationRow, OutboundMessage } from "./conector";
 import { touchConversation } from "./ingest";
 import type { Channel } from "./types";
+import { whatsappProvider } from "./provider";
 
 /**
  * Unico camino de salida del sistema: envia por el conector de la conversacion y
@@ -42,6 +43,18 @@ export async function deliverMessage(
   const conversation = await getConversationRow(conversationId);
   if (!conversation) {
     return { ok: false, messageId: null, error: "conversation_not_found" };
+  }
+
+  if (conversation.channel === "whatsapp" && whatsappProvider() === "whatsmeow"
+    && conversation.provider !== "whatsmeow" && conversation.provider !== "simulador") {
+    return { ok: false, messageId: null, error: "Esta conversación pertenece a la conexión anterior. Responde en el nuevo hilo de WhatsApp por QR." };
+  }
+
+  if (conversation.provider === "whatsmeow" && origin === "agent") {
+    const { getAgentConfig } = await import("@/lib/agent/config");
+    if (!(await getAgentConfig("whatsapp")).enabled) {
+      return { ok: false, messageId: null, error: "El bot está apagado en WhatsApp" };
+    }
   }
 
   const conector = conectorParaConversacion(conversation);

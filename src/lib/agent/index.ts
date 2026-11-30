@@ -34,7 +34,7 @@ export interface RunAgentResult {
  *    datos a averiguar) y EQUIPO (si puede asignar)
  * 3. Loop de tool_calls hasta finish_reason=stop (o hasta una tool con `stop`)
  * 4. Responde por `deliverMessage`, el unico camino de salida: el conector de la
- *    conversacion decide si eso es Zernio, Meta o el simulador.
+ *    conversacion decide si eso es WhatsApp por QR o el simulador.
  */
 export async function runAgentForConversation(conversationId: string): Promise<RunAgentResult> {
   const conversation = await getConversationRow(conversationId);
@@ -54,7 +54,12 @@ export async function runAgentForConversation(conversationId: string): Promise<R
 
   const config = await getAgentConfig(channel);
   if (!config.enabled) return { ok: false, reason: `agent_disabled_for_${channel}` };
-  const instrucciones = config.systemPrompt + (getConfig().agente.agenda?.asistenciaEquipo ? `\n\n${REGLAS_ASISTENCIA_AGENDA}` : "");
+  const replyOnly = conversation.provider === "whatsmeow";
+  const reglasAgenda = replyOnly
+    ? REGLAS_ASISTENCIA_AGENDA.replace(/Enviar el enlace activa[^`]*$/, "No se envían seguimientos ni recordatorios. Responde únicamente cuando el cliente escribe.")
+    : REGLAS_ASISTENCIA_AGENDA;
+  const instrucciones = config.systemPrompt + (getConfig().agente.agenda?.asistenciaEquipo ? `\n\n${reglasAgenda}` : "")
+    + (replyOnly ? "\n\nEsta conexión solo responde a mensajes entrantes. No programes seguimientos ni prometas escribir más tarde." : "");
 
   const collapsed = await loadHistory(conversationId);
   if (collapsed === "empty") return { ok: false, reason: "no_history" };
@@ -194,7 +199,7 @@ export async function runAgentForConversation(conversationId: string): Promise<R
       return { ok: false, reason: `send_failed: ${entrega.error ?? "unknown"}`, toolCalls };
     }
 
-    if (getConfig().agente.agenda?.seguimiento && entrega.messageId) {
+    if (!replyOnly && getConfig().agente.agenda?.seguimiento && entrega.messageId) {
       try {
         await programarSeguimientoAgenda(conversation.id, entrega.messageId, reply);
       } catch (error) {

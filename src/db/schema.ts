@@ -7,6 +7,7 @@ import {
   jsonb,
   uuid,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
@@ -258,20 +259,20 @@ export const whatsappAccounts = pgTable("whatsapp_accounts", {
 });
 
 // ============================================================
-// Multicanal via Zernio (Instagram DM + Facebook Messenger + WhatsApp)
+// Cuentas de WhatsApp por QR y referencias del historial
 // ============================================================
 
-// Una fila por cuenta social conectada. `zernioAccountId` es la clave de routing
-// entrante, el equivalente de `whatsappAccounts.phoneNumberId` en el flujo Meta directo.
+// Una fila por número conectado. Las columnas históricas conservan sus nombres SQL.
 export const channelAccounts = pgTable("channel_accounts", {
   id: uuid("id").primaryKey().defaultRandom(),
   tenantId: uuid("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
-  provider: text("provider").notNull().default("zernio"),
+  provider: text("provider").notNull().default("whatsmeow"),
   platform: text("platform").notNull(),
-  zernioAccountId: text("zernio_account_id").unique(),
-  zernioProfileId: text("zernio_profile_id"),
+  /** Columnas heredadas: se conservan para no perder referencias del historial. */
+  legacyAccountId: text("zernio_account_id").unique(),
+  legacyProfileId: text("zernio_profile_id"),
   username: text("username"),
   displayName: text("display_name"),
   /** phone_number_id | page_id | ig_business_id, segun la plataforma. */
@@ -284,7 +285,7 @@ export const channelAccounts = pgTable("channel_accounts", {
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
-});
+}, (t) => [uniqueIndex("channel_accounts_tenant_provider_external_key").on(t.tenantId, t.provider, t.externalRef)]);
 
 // El hilo real. Un contacto puede tener varias: WhatsApp e Instagram no se mezclan.
 export const conversations = pgTable(
@@ -301,8 +302,8 @@ export const conversations = pgTable(
       onDelete: "set null",
     }),
     channel: text("channel").notNull(),
-    provider: text("provider").notNull().default("zernio"),
-    /** conversationId de Zernio, o `legacy:<contactId>` para los hilos previos. */
+    provider: text("provider").notNull().default("whatsmeow"),
+    /** Identificador del proveedor; los hilos anteriores conservan su referencia. */
     externalId: text("external_id").notNull(),
     /** Telefono E.164 | IGSID | PSID. */
     participantId: text("participant_id"),
@@ -323,7 +324,7 @@ export const conversations = pgTable(
     needsHuman: boolean("needs_human").notNull().default(false),
     needsHumanReason: text("needs_human_reason"),
     needsHumanAt: timestamp("needs_human_at", { withTimezone: true }),
-    /** Campos ctwa_* y meta_ad_* de Zernio: de que anuncio vino el lead. */
+    /** Atribución histórica del anuncio y metadatos propios del hilo. */
     metadata: jsonb("metadata"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -386,7 +387,7 @@ export const agentConfigs = pgTable(
 );
 
 /**
- * Zernio entrega at-least-once y reintenta 7 veces: el event id es la deduplicacion.
+ * Registro histórico de webhooks. El bridge QR mantiene su propia cola persistente.
  *
  * Guarda el payload y no solo el id porque el reintento se auto-deduplica: si el
  * `after()` del handler muere despues de haber claimeado el evento, el reintento lo ve
@@ -394,7 +395,7 @@ export const agentConfigs = pgTable(
  */
 export const webhookEvents = pgTable("webhook_events", {
   eventId: text("event_id").primaryKey(),
-  provider: text("provider").notNull().default("zernio"),
+  provider: text("provider").notNull().default("whatsmeow"),
   event: text("event"),
   /** received | processed | ignored | failed */
   status: text("status").notNull().default("received"),

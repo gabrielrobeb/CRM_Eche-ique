@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
  * Tenant por defecto. El CRM es single-tenant por ahora: la migracion de la Fase 1 de
  * WhatsApp Coexistence backfilleo todo al tenant con slug 'default'.
  *
- * Estaba duplicado dentro del webhook de GHL; los ingresos de Zernio lo necesitan
+ * Estaba duplicado dentro del webhook de GHL; los ingresos del bridge QR lo necesitan
  * tambien, asi que vive aca.
  */
 let cached: string | null = null;

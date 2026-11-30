@@ -94,7 +94,8 @@ export async function findOrCreateContactByIdentity(
   }
 
   const phone =
-    input.channel === "whatsapp" ? `+${normalizePhone(input.externalId)}` : null;
+    input.channel === "whatsapp" && /^\+?\d+$/.test(input.externalId)
+      ? `+${normalizePhone(input.externalId)}` : null;
 
   if (phone) {
     const [byPhone] = await db
@@ -311,7 +312,7 @@ export async function ingestMessage(
 
   // Eco de un mensaje que mando el propio CRM.
   //
-  // Zernio dispara `message.sent` por CADA mensaje que sale, incluidos los que
+  // El teléfono puede emitir un eco de cada mensaje saliente, incluidos los que
   // acabamos de enviar nosotros. Normalmente el chequeo de arriba lo frena, porque
   // `deliverMessage` guarda el external_id que devuelve el envio. Pero hay una ventana:
   // entre que se inserta la fila optimista y que llega la respuesta del proveedor, esa
@@ -384,7 +385,7 @@ export async function ingestMessage(
     return { duplicate: false, messageId, jobId: null };
   }
 
-  await maybeReactivateAfterInactivity(conv.id, conv.contactId);
+  if (conv.provider !== "whatsmeow") await maybeReactivateAfterInactivity(conv.id, conv.contactId);
 
   const tooOld = Date.now() - sentAt.getTime() > MAX_AGE_FOR_AGENT_MS;
   const shouldEnqueue = (input.enqueueAgent ?? true) && !tooOld;

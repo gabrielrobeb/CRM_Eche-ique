@@ -16,7 +16,7 @@ pero no hace falta ser miembro de nada para que sea tuyo.
 ## Que trae el nucleo
 
 - **Login con roles** admin y asesor (Supabase Auth): un asesor ve solo sus contactos.
-- **Bandeja** multicanal en tiempo real (Zernio: WhatsApp, Instagram DM, Messenger),
+- **Bandeja** de WhatsApp con conexión por QR y respuestas del agente,
   ventana de 24 h y plantillas de WhatsApp.
 - **Contactos** con ficha, documentos (bucket S3 opcional), campos personalizados por
   cliente y resumen del agente.
@@ -46,7 +46,7 @@ pero no hace falta ser miembro de nada para que sea tuyo.
   el plan gratuito alcanza), o tu propio Postgres mas GoTrue en el VPS (ver
   [`docs/SUPABASE-EN-VPS.md`](docs/SUPABASE-EN-VPS.md)).
 - Para desplegar: un VPS con **Coolify** y un dominio.
-- Opcional: **OpenAI** (agente), **Zernio** (canales), bucket S3 (documentos).
+- Opcional: **OpenAI** (agente) y bucket S3 (documentos). WhatsApp usa el bridge propio por QR.
 - **Claude Code** con el repo abierto; ver [`CLAUDE.md`](CLAUDE.md) y
   [`docs/MCP.md`](docs/MCP.md).
 
@@ -94,7 +94,7 @@ npm run dev                       # http://localhost:3000
    cuenta queda como administrador**. Despues se cierra solo.
 2. En el inicio pulsa **Cargar demo** (o `npm run seed`) para ver el CRM lleno.
 3. Abre **Simulador** y chatea con el agente (necesita `OPENAI_API_KEY`).
-4. Conecta WhatsApp/Instagram/Messenger cuando quieras: skill `conectar-zernio`.
+4. Conecta el número desde Configuración → Canales → WhatsApp por QR. Ver [despliegue del bridge](services/whatsmeow/README.md).
 
 Sin interfaz: `npm run admin:crear -- --email a@b.com --password 'xxxxxxxx'`.
 
@@ -156,10 +156,10 @@ tests/             invariantes que fallan en silencio (firma, ventana 24h, roles
 .local/            base embebida del modo local (no se versiona)
 src/               nucleo (app, lib, components, db)
 supabase/          migraciones del nucleo (base, RLS, primer admin)
-scripts/           migrar, crear-admin, seed-demo, verificar-instancia, zernio:*
+scripts/           migrar, crear-admin, seed-demo, verificar-instancia
 docker/, Dockerfile, docker-compose.yml
 .claude/skills/    el arnes: 7 skills del flujo one-shot
-docs/              MCP, agente, Zernio, Supabase en tu VPS, entrar con Google, correo
+docs/              MCP, agente, Supabase en tu VPS, entrar con Google, correo
 ```
 
 ## Scripts
@@ -175,7 +175,7 @@ docs/              MCP, agente, Zernio, Supabase en tu VPS, entrar con Google, c
 | `npm run claves:supabase` / `auth:preparar` | base y Auth en tu propio VPS, sin Supabase cloud |
 | `npm run seed` | datos de demostracion (`POST /api/seed/demo`) |
 | `npm run verificar -- --url ...` | autoverificacion de una instancia |
-| `npm run zernio:setup` / `zernio:webhook` / `zernio:whatsapp` | canales via Zernio (`connect:whatsapp` para Meta directo) |
+| WhatsApp por QR | Ver [bridge y despliegue](services/whatsmeow/README.md) |
 | `npm run pwa:icons` | iconos de la PWA desde `public/marca/icono.png` |
 | `npm run sync:tokko` | catalogo del modulo propiedades desde Tokko |
 

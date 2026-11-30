@@ -4,6 +4,14 @@ Que trae cada version de Builder CRM y que hacer para actualizar. SemVer segun l
 le importa a quien opera una instancia (ver "Versiones" en el [README](README.md)):
 mayor = pasos manuales, menor = funciones nuevas, parche = arreglos.
 
+## Sin publicar — 2026-11-30
+
+- WhatsApp por QR mediante bridge propio en Go con sesión y cola persistentes.
+- Configuración permite conectar, desconectar y cambiar de número conservando el historial.
+- Se mantienen encendido/apagado y pausa por conversación; sin grupos ni seguimientos automáticos.
+- Retirados Zernio, Meta Cloud API, OAuth multicanal y envío de plantillas.
+- El bridge se despliega junto al CRM mediante Docker Compose; requiere `WHATSMEOW_BRIDGE_SECRET`.
+
 ## 2.1.0 — 2026-10-30
 
 ### Actualizar desde 2.0.x

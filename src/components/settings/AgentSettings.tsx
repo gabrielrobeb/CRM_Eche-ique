@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
-import { CHANNELS, CHANNEL_LABELS, type Channel } from "@/lib/channels/types";
+import { ACTIVE_CHANNELS, CHANNEL_LABELS, type Channel } from "@/lib/channels/types";
 import { CHANNEL_COLORS, ChannelIcon } from "@/components/icons/channels";
 
 type Scope = "global" | Channel;
@@ -245,7 +245,7 @@ export function AgentSettings() {
           <Bot className="h-3 w-3" />
           Global
         </button>
-        {CHANNELS.map((c) => (
+        {ACTIVE_CHANNELS.map((c) => (
           <button
             key={c}
             type="button"

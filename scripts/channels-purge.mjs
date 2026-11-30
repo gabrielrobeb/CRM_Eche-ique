@@ -2,7 +2,7 @@
 //
 //   npm run channels:purge                 muestra que borraria (no toca nada)
 //   npm run channels:purge -- --apply      borra de verdad
-//   npm run channels:purge -- --apply --account <zernioAccountId>
+//   npm run channels:purge -- --apply --account <accountId>
 //   npm run channels:purge -- --apply --drop-accounts   ademas borra la fila de la cuenta
 //   npm run channels:purge -- --dedupe [--apply]        limpia mensajes salientes duplicados
 //
@@ -94,11 +94,11 @@ async function main() {
 
   const cuentas = SOLO_CUENTA
     ? await sql`
-        select id, platform, username, status, zernio_account_id
+        select id, platform, username, status, external_ref
         from channel_accounts
-        where zernio_account_id = ${SOLO_CUENTA} or id::text = ${SOLO_CUENTA}`
+        where external_ref = ${SOLO_CUENTA} or id::text = ${SOLO_CUENTA}`
     : await sql`
-        select id, platform, username, status, zernio_account_id
+        select id, platform, username, status, external_ref
         from channel_accounts
         where status = 'disconnected'
         order by platform`;

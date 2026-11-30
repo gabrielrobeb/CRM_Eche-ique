@@ -1,17 +1,15 @@
 import "server-only";
 import type { Conector, ConversationRow, EstadoConector } from "../conector";
-import { zernio } from "./zernio";
-import { metaCloud } from "./meta-cloud";
 import { simulador } from "./simulador";
+import { whatsmeow } from "./whatsmeow";
 
 /**
  * Registro de conectores. La clave es `conversations.provider`.
  * Para agregar uno: crear el archivo al lado, importarlo y sumarlo aqui (ver README.md).
  */
 const CONECTORES: Record<string, Conector> = {
-  [zernio.id]: zernio,
-  [metaCloud.id]: metaCloud,
   [simulador.id]: simulador,
+  [whatsmeow.id]: whatsmeow,
 };
 
 export function listarConectores(): Conector[] {

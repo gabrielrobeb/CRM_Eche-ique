@@ -9,6 +9,7 @@ import { getBookingUrl } from "./agenda";
 import { getAgentConfig } from "./config";
 
 export async function programarSeguimientoAgenda(conversationId: string, messageId: string, texto: string): Promise<void> {
+  if ((await getConversationRow(conversationId))?.provider === "whatsmeow") return;
   const config = getConfig().agente.agenda?.seguimiento;
   const enlace = getBookingUrl();
   if (!config || !enlace || enlace === "[LINK]" || !texto.includes(enlace)) return;
@@ -43,6 +44,7 @@ export async function procesarSeguimientosAgenda(ahora = new Date(), limite = 10
     try {
       const config = getConfig().agente.agenda?.seguimiento;
       const conv = await getConversationRow(job.conversationId);
+      if (conv?.provider === "whatsmeow") { await terminar("skipped", "reply_only_connection"); continue; }
       if (!config || !conv?.contactId || !conv.aiEnabled || conv.needsHuman || conv.status !== "active") {
         await terminar("skipped", "conversation_unavailable"); continue;
       }

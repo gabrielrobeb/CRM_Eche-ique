@@ -5,7 +5,7 @@ import type { Channel, Provider } from "./types";
 /**
  * Interfaz comun de los conectores de canal.
  *
- * Un conector es POR DONDE viaja un mensaje (Zernio, Meta Cloud API, el simulador...).
+ * Un conector es POR DONDE viaja un mensaje (WhatsApp por QR o el simulador).
  * El canal (WhatsApp, Instagram, Messenger) es QUE red ve el usuario; un conector puede
  * servir varios. La bandeja y el agente solo conocen esta interfaz:
  *
@@ -14,7 +14,7 @@ import type { Channel, Provider } from "./types";
  *               procesar lo que entra (la ruta /api/webhooks/<id> es de 5 lineas).
  *   estado   -> lo muestra Ajustes -> Canales.
  *
- * Para agregar un conector (por ejemplo la API oficial de WhatsApp como Tech Provider):
+ * Para agregar un conector en el futuro:
  * ver src/lib/channels/conectores/README.md.
  */
 

@@ -40,7 +40,7 @@ chat. Lo tipico que hace falta:
    proyecto ya creado). Sin esto se puede hacer todo menos desplegar.
 3. **Clave de OpenRouter** (si no, el agente no responde y la demo queda sin IA).
 
-No preguntes por canales (Zernio): se conectan despues con `conectar-zernio`.
+Configura WhatsApp por QR desde Configuración → Canales. El despliegue del bridge se explica en `services/whatsmeow/README.md`.
 
 ## 2. Especificar
 
@@ -77,8 +77,8 @@ con `ok: true`, datos demo cargados (`npm run seed -- --url https://...`).
 
 ## 6. Conectar canales (opcional ahora)
 
-Si el cliente ya tiene credenciales de Zernio, invoca `conectar-zernio`. Si no, deja
-instrucciones en el resumen: la demo funciona con el simulador.
+Configura WhatsApp por QR desde Configuración → Canales. El despliegue del bridge se explica en `services/whatsmeow/README.md`.
+Si aún no está desplegado el bridge, deja los pasos de conexión en el resumen: la demo funciona con el simulador.
 
 ## 7. Probar
 
@@ -92,7 +92,7 @@ Un mensaje con:
 - **URL** de la instancia y `/api/health`.
 - **Acceso demo**: email y contrasena del admin creado (pedir cambiarla).
 - **Que se construyo**: marca, etapas, campos, modulos, prompt del agente (resumen).
-- **Como seguir**: conectar WhatsApp/IG/Messenger (`conectar-zernio`), cargar
+- **Cómo seguir**: vincular WhatsApp por QR desde Configuración → Canales; consultar `services/whatsmeow/README.md` para desplegar el bridge.
   catalogo real, ajustar el prompt desde Ajustes -> Agente.
 - **Pendientes y decisiones** que tomaste solo.
 - Tiempo total del flujo.

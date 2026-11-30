@@ -1,3 +1,5 @@
+> Especificación histórica, reemplazada por WhatsApp por QR. Ver `services/whatsmeow/README.md` y `src/lib/channels/conectores/README.md`. Los proveedores anteriores ya no están disponibles.
+
 # Compatibilidad de cuentas de Zernio
 
 Fecha: 2026-11-11. Escrita antes del codigo: si.

@@ -10,7 +10,7 @@ import { hasAgentKey } from "@/lib/agent/provider";
  *   const faltan = envFaltantes(); // lista de nombres, para /api/health y el arranque
  *
  * Cada variable esta explicada en .env.example. Las opcionales encienden una
- * capacidad (agente, Zernio, bucket, push); sin ellas el CRM arranca igual y la UI
+ * capacidad (agente, WhatsApp, bucket, push); sin ellas el CRM arranca igual y la UI
  * avisa que esa parte esta apagada.
  */
 
@@ -56,20 +56,9 @@ export const esquemaEnv = z.object({
   AGENT_MODEL: opcional,
   AGENDA_URL: z.preprocess(vacioComoAusente, z.union([z.literal("[LINK]"), z.string().url().refine((v) => /^https?:\/\//.test(v), "AGENDA_URL debe usar http o https")]).optional()),
 
-  // --- Zernio (WhatsApp + Instagram + Messenger) ---
-  ZERNIO_API_KEY: opcional,
-  ZERNIO_PROFILE_ID: opcional,
-  ZERNIO_WEBHOOK_SECRET: opcional,
-  ZERNIO_API_BASE: opcional,
-  WHATSAPP_PROVIDER: z.preprocess(vacioComoAusente, z.enum(["zernio", "meta"]).optional()),
-
-  // --- Meta Cloud API directo (valvula de escape) ---
-  WHATSAPP_ACCESS_TOKEN: opcional,
-  WHATSAPP_PHONE_NUMBER_ID: opcional,
-  WHATSAPP_BUSINESS_ACCOUNT_ID: opcional,
-  WHATSAPP_APP_SECRET: opcional,
-  WHATSAPP_WEBHOOK_VERIFY_TOKEN: opcional,
-  WHATSAPP_API_VERSION: opcional,
+  // --- WhatsApp por QR ---
+  WHATSMEOW_BRIDGE_URL: opcional,
+  WHATSMEOW_BRIDGE_SECRET: opcional,
 
   // --- Push (Web Push / VAPID) ---
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: opcional,
@@ -129,8 +118,7 @@ export function capacidades() {
   const e = process.env;
   return {
     agente: hasAgentKey(),
-    zernio: Boolean(e.ZERNIO_API_KEY),
-    metaDirecto: Boolean(e.WHATSAPP_ACCESS_TOKEN && e.WHATSAPP_PHONE_NUMBER_ID),
+    whatsappQr: Boolean(e.WHATSMEOW_BRIDGE_URL && e.WHATSMEOW_BRIDGE_SECRET),
     push: Boolean(e.NEXT_PUBLIC_VAPID_PUBLIC_KEY && e.VAPID_PRIVATE_KEY),
     documentos: Boolean(e.S3_ENDPOINT && e.S3_BUCKET && e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY),
   };

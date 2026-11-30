@@ -12,7 +12,6 @@ import {
   Settings,
   MessageSquare,
   BarChart3,
-  FileText,
   Workflow,
   FlaskConical,
 } from "lucide-react";
@@ -56,7 +55,6 @@ function construirSecciones(esAdmin: boolean): NavSection[] {
         { href: "/pipeline", label: "Consultas", icon: Kanban },
         { href: "/contacts", label: "Contactos", icon: Users },
         { href: "/conversations", label: "Conversaciones", icon: MessageSquare },
-        ...si(moduloActivo("plantillas"), { href: "/plantillas", label: "Plantillas", icon: FileText }),
         ...seccion("Operaciones"),
       ],
     },

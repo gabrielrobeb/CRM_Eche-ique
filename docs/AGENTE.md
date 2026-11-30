@@ -1,24 +1,24 @@
 # Agente de IA: como funciona
 
-El agente responde los mensajes entrantes de WhatsApp, Instagram y Messenger, averigua
+El agente responde los mensajes privados entrantes de WhatsApp por QR, averigua
 lo que el negocio necesita saber de cada persona y lo deja escrito en el CRM. Es
 generico: lo que sabe del negocio viene de `config/cliente.ts`, de los modulos activos
 y de Ajustes -> Agente.
 
 ## Flujo de un turno
 
-1. Entra un mensaje por el webhook del conector (`src/lib/channels/webhook.ts`) y la
+1. Entra un mensaje firmado por `/api/webhooks/whatsmeow` y la
    ingesta (`ingest.ts`) crea o actualiza contacto, conversacion y mensaje, y encola un
-   job (`agent_jobs`) con debounce de 6 s por conversacion.
+   job (`agent_jobs`) con debounce de 5 s por conversación, solo si el bot está activo.
 2. El webhook dispara el worker `POST /api/agent/process` con `AGENT_WORKER_SECRET`;
    el worker toma el job (`claimAgentJob`) y corre `runAgentForConversation`
    (`src/lib/agent/index.ts`).
 3. El agente carga los ultimos 30 mensajes del hilo, resuelve la configuracion del
    canal, arma el system prompt y entra al loop de tool calling (hasta 6 rondas).
 4. La respuesta sale por `deliverMessage` (unico camino de salida), que elige el
-   conector por `conversations.provider`: Zernio, Meta directo o el simulador.
+   conector por `conversations.provider`: WhatsApp por QR o el simulador.
 5. Si algo quedo colgado (el `after()` murio), los barridos (`GET` de
-   `/api/agent/process`, `/api/webhooks/zernio`, `/api/automations/process` con el
+   `/api/agent/process`, `/api/automations/process` con el
    secreto) lo retoman: cada 30 min dentro del proceso en Coolify, o por
    `vercel.json` + GitHub Actions en Vercel.
 

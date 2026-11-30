@@ -3,7 +3,7 @@ import { queueConfig } from "./queue";
 /**
  * Dispara el worker del agente para una lista de jobs.
  *
- * Estaba inline dentro del webhook de WhatsApp; lo necesita tambien el de Zernio, asi
+ * Estaba inline dentro del webhook de WhatsApp; lo necesita también el bridge QR, asi
  * que vive aca. Se llama SIEMPRE desde dentro de un `after()`: la idea es devolverle
  * 200 al proveedor primero y recien despues esperar el debounce.
  *

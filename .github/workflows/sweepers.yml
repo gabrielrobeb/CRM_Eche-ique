@@ -26,8 +26,6 @@
 # Que barren:
 #  - /api/agent/process   -> jobs del agente que quedaron pendientes (el setTimeout del
 #    webhook murio antes de disparar el worker).
-#  - /api/webhooks/zernio -> eventos de Zernio reclamados pero sin procesar. El reintento
-#    de Zernio se auto-deduplica, asi que sin este barrido esos eventos se pierden.
 #  - /api/automations/process -> automatizaciones encoladas.
 
 name: Sweepers
@@ -63,13 +61,6 @@ jobs:
           curl -sS -m 60 -o /dev/null -w "agent/process -> %{http_code}\n" \
             -H "Authorization: Bearer $SECRETO" \
             "$BASE/api/agent/process"
-
-      - name: Barrer eventos de webhook sin procesar
-        if: steps.config.outputs.listo == 'true'
-        run: |
-          curl -sS -m 60 -o /dev/null -w "webhooks/zernio -> %{http_code}\n" \
-            -H "Authorization: Bearer $SECRETO" \
-            "$BASE/api/webhooks/zernio"
 
       - name: Barrer automatizaciones pendientes
         if: steps.config.outputs.listo == 'true'

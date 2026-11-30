@@ -19,6 +19,7 @@ import { getAgentModel } from "./provider";
  */
 
 export interface ResolvedAgentConfig {
+  updatedAt?: Date;
   channel: Channel;
   enabled: boolean;
   systemPrompt: string;
@@ -42,6 +43,7 @@ export async function getAgentConfig(
   const ownModel = row?.model?.trim();
 
   return {
+    updatedAt: row?.updatedAt,
     channel,
     // Sin fila, WhatsApp queda encendido (comportamiento actual) y los canales nuevos
     // tambien: la fila de la migracion los crea explicitamente en false.
@@ -87,6 +89,10 @@ export async function saveAgentConfig(
 ): Promise<ResolvedAgentConfig | null> {
   const tenantId = await resolveDefaultTenantId();
   if (!tenantId) return null;
+  if (channel === "whatsapp" && patch.enabled !== undefined) {
+    const { discardPendingQrReplies } = await import("@/lib/whatsmeow/pause");
+    await discardPendingQrReplies();
+  }
 
   const values = {
     tenantId,

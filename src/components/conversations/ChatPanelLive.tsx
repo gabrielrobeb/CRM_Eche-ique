@@ -13,6 +13,7 @@ interface Contact {
 }
 
 interface ConversationHeaderInfo {
+  provider?: string;
   conversationId: string;
   channel: Channel;
   handle: string | null;

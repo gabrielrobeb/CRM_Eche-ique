@@ -43,7 +43,7 @@ interface Props {
   /** Todos los hilos del contacto, para saltar entre canales. */
   threads?: ContactThread[];
   activeConversationId?: string;
-  /** metadata de la conversacion: campos ctwa_* / meta_ad_* que captura Zernio. */
+  /** metadata de la conversacion: campos históricos de atribución ctwa_* / meta_ad_*. */
   metadata?: unknown;
   /** Estado del agente en ESTE hilo (combinado con el kill-switch del contacto). */
   agente?: { aiEnabled: boolean; needsHuman: boolean; needsHumanReason: string | null };
@@ -471,9 +471,8 @@ interface Attribution {
 /**
  * Saca la atribucion de origen de la metadata del hilo.
  *
- * Zernio expone dos familias segun de donde vino el lead: `ctwa_*` para Click-To-WhatsApp
- * Ads y `meta_ad_*` para anuncios de Instagram/Messenger. Es informacion que llega gratis
- * en el webhook y responde la pregunta cara de cualquier inmobiliaria: que aviso trajo
+ * El historial puede contener dos familias según el origen del lead: `ctwa_*` para Click-To-WhatsApp
+ * Ads y `meta_ad_*` para anuncios de Instagram/Messenger. Es información histórica que permite identificar qué aviso trajo
  * a este cliente.
  */
 function extractAttribution(metadata: unknown): Attribution | null {

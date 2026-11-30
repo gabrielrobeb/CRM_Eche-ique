@@ -9,7 +9,7 @@ Lo minimo que hay que entender antes de desplegar una instancia para un cliente.
   `.env.example` y `.mcp.json.example`, sin valores.
 - **`NEXT_PUBLIC_*` es publico por diseno**: viaja al navegador. Solo pueden ir ahi la
   URL y la anon key de Supabase, la URL de la app y la clave publica VAPID. Nunca la
-  service role, OpenRouter, Zernio ni S3.
+  service role, OpenRouter, el bridge QR ni S3.
 - **`.mcp.json` esta en `.gitignore`**: contiene tokens de Coolify/Supabase. Usa
   `${VAR}` y exporta las variables en la terminal.
 - **Datos de clientes**: ninguno en seeds, specs, capturas ni commits. El seed de
@@ -81,7 +81,7 @@ que si se registrara con email. Configuracion y fallos tipicos en
 
 | Entrada | Proteccion |
 |---|---|
-| `/api/webhooks/zernio` | HMAC SHA-256 del cuerpo con `ZERNIO_WEBHOOK_SECRET` (fail-closed: sin secreto se rechaza todo); idempotencia por id de evento |
+| `/api/webhooks/whatsmeow` | HMAC SHA-256 del timestamp y cuerpo con `WHATSMEOW_BRIDGE_SECRET`; rechaza firmas ausentes, alteradas o con más de cinco minutos de antigüedad |
 | `/api/webhooks/whatsapp` (Meta directo) | `X-Hub-Signature-256` con `WHATSAPP_APP_SECRET`; verify token del hub |
 | `/api/webhooks/leads` | header `x-webhook-secret` = `LEADS_WEBHOOK_SECRET` |
 | `/api/agent/process`, barridos, seed demo | `AGENT_WORKER_SECRET` (fail-closed desde 2.0.0: **sin la variable se rechaza todo**), comparado en tiempo constante |
@@ -122,7 +122,7 @@ es publica por diseno: lo que protege los datos es RLS mas la autorizacion del s
 
 ## Checklist antes de entregar una instancia
 
-1. `AGENT_WORKER_SECRET` (obligatoria), `LEADS_WEBHOOK_SECRET` y `ZERNIO_WEBHOOK_SECRET`
+1. `AGENT_WORKER_SECRET` (obligatoria), `LEADS_WEBHOOK_SECRET` y `WHATSMEOW_BRIDGE_SECRET`
    definidos y generados al azar (`openssl rand -hex 32`). Si falta la primera,
    `/api/health` responde 503: es el aviso, no un error que convenga saltear.
 2. `ALLOW_PUBLIC_SIGNUP` sin definir o `false`.

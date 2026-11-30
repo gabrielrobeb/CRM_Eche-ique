@@ -10,6 +10,9 @@ node_modules
 drizzle
 data
 scratch
+.local
+Feedback
+Astrid
 specs
 docs
 *.md

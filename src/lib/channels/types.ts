@@ -1,18 +1,12 @@
-/**
- * Canal y proveedor son dos ejes distintos, y confundirlos es lo que haria imposible el
- * cutover de WhatsApp con rollback:
- *
- *   channel  -> QUE red es (lo ve el usuario: badge, filtro, prompt del agente, plantillas)
- *   provider -> POR DONDE viaja (lo ve el sistema: que adapter envia, que webhook alimenta)
- *
- * Durante la migracion va a existir `channel='whatsapp'` con `provider='meta'` y con
- * `provider='zernio'` al mismo tiempo, conviviendo en la misma bandeja.
- */
+/** Canal identifica la red; proveedor identifica el transporte.
+ * Los tipos históricos se conservan para leer conversaciones existentes. */
 
 export const CHANNELS = ["whatsapp", "instagram", "facebook"] as const;
 export type Channel = (typeof CHANNELS)[number];
+/** Solo WhatsApp se puede conectar; los otros tipos permiten leer el historial. */
+export const ACTIVE_CHANNELS: readonly Channel[] = ["whatsapp"];
 
-export const PROVIDERS = ["zernio", "meta", "simulador"] as const;
+export const PROVIDERS = ["whatsmeow", "simulador"] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
 export const CHANNEL_LABELS: Record<Channel, string> = {

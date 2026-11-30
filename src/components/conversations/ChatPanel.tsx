@@ -28,6 +28,7 @@ interface Contact {
 }
 
 interface ConversationHeaderInfo {
+  provider?: string;
   conversationId: string;
   channel: Channel;
   /** Telefono en WhatsApp, @usuario en Instagram, nombre en Messenger. */
@@ -258,6 +259,7 @@ export function ChatPanel({
 
       {/* Input */}
       <ChatInput
+        provider={conversation.provider}
         conversationId={conversation.conversationId}
         channel={conversation.channel}
         contactId={contact.id}

@@ -66,6 +66,7 @@ export function ConversationView({
           phone: contact?.phone ?? null,
         }}
         conversation={{
+          provider: conversation.provider,
           conversationId: conversation.conversationId,
           channel: conversation.channel,
           handle: conversation.handle,

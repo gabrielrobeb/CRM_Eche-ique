@@ -23,9 +23,23 @@ services:
     ports:
       - "${PORT:-3000}:3000"
     restart: unless-stopped
+    environment:
+      WHATSMEOW_BRIDGE_URL: http://whatsmeow:8080
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
       interval: 15s
       timeout: 5s
       start_period: 60s
       retries: 5
+  whatsmeow:
+    build: ./services/whatsmeow
+    environment:
+      WHATSMEOW_BRIDGE_SECRET: ${WHATSMEOW_BRIDGE_SECRET}
+      WHATSMEOW_WEBHOOK_URL: http://app:3000/api/webhooks/whatsmeow
+    volumes:
+      - whatsmeow_data:/data
+    restart: unless-stopped
+    # Solo accesible por la red interna; no publicar el puerto del bridge.
+
+volumes:
+  whatsmeow_data:

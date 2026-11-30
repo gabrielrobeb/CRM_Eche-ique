@@ -42,6 +42,20 @@ afterEach(async () => { vi.unstubAllEnvs(); await pg?.close(); });
 
 const programar = () => programarSeguimientoAgenda("hilo", "enlace", "Puedes elegir tu hora aquí: https://agenda.example/consulta");
 
+it("no programa seguimientos para la conexión por QR", async () => {
+  await state.db.update(conversations).set({ provider: "whatsmeow" });
+  await programar();
+  expect(await state.db.select().from(bookingFollowups)).toHaveLength(0);
+});
+
+it("descarta un seguimiento pendiente si el hilo ahora usa QR", async () => {
+  await programar();
+  await state.db.update(conversations).set({ provider: "whatsmeow" });
+  await procesarSeguimientosAgenda(despues(30));
+  expect(state.deliver).not.toHaveBeenCalled();
+  expect((await state.db.select().from(bookingFollowups))[0].reason).toBe("reply_only_connection");
+});
+
 it("persiste el vencimiento a 30 minutos, no adelanta el envío ni duplica al reenviar enlace o ejecutar dos workers", async () => {
   await programar(); await programar();
   expect((await state.db.select().from(bookingFollowups))).toHaveLength(1);
@@ -68,7 +82,7 @@ it.each(["derivado", "pausado", "rechazado", "reserva", "humano", "ventana_cerra
   if (caso === "derivado") await state.db.update(conversations).set({ needsHuman: true });
   if (caso === "pausado") await state.db.update(contacts).set({ aiEnabled: false });
   if (caso === "rechazado") await state.db.update(contacts).set({ customFields: { consulta_pagada: "No interesado" } });
-  if (caso === "ventana_cerrada") await state.db.update(conversations).set({ provider: "zernio", lastInboundAt: new Date(inicio.getTime() - 25 * 3600_000) });
+  if (caso === "ventana_cerrada") await state.db.update(conversations).set({ provider: "legacy", lastInboundAt: new Date(inicio.getTime() - 25 * 3600_000) });
   if (caso === "reserva" || caso === "humano") await state.db.insert(messages).values({
     id: "posterior", conversationId: "hilo", direction: caso === "reserva" ? "in" : "out", origin: caso === "humano" ? "human" : null,
     body: caso === "reserva" ? "Sí, ya agendé. Gracias" : "El equipo te ayuda", status: "sent", createdAt: despues(5),

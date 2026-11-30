@@ -38,6 +38,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const now = new Date();
+  if (conv.provider === "whatsmeow") {
+    const { discardPendingQrReplies } = await import("@/lib/whatsmeow/pause");
+    await discardPendingQrReplies(conversationId);
+    await db.update(conversations).set({
+      metadata: { ...(conv.metadata as Record<string, unknown> | null), qrReplyAfter: now.toISOString() },
+    }).where(eq(conversations.id, conversationId));
+  }
   const reactivar = body.enabled === true || body.clearNeedsHuman === true;
 
   if (reactivar) {

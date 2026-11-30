@@ -24,7 +24,7 @@ iniciar sesion con la cuenta admin creada, y la demo esta cargada.
 | **Coolify** URL + API token (scope de escritura) | Coolify -> Keys & Tokens -> API tokens | crear la app, variables y deploy |
 | **Base y Auth**: o un Personal Access Token de Supabase cloud, o nada (se autoalojan en el mismo Coolify) | supabase.com/dashboard/account/tokens, o el propio Coolify | ver el paso 1: hay que elegir antes de empezar |
 | **OpenRouter** API key (opcional) | openrouter.ai -> Keys | el agente |
-| **Zernio** (opcional, despues) | zernio.com -> Settings -> API Keys | canales |
+| **WhatsApp por QR** | Bridge propio persistente: `services/whatsmeow/README.md` | canal |
 
 Genera tu mismo los secretos que no vienen de un proveedor:
 `openssl rand -hex 32` para `AGENT_WORKER_SECRET` y `LEADS_WEBHOOK_SECRET`,
@@ -119,7 +119,7 @@ de Coolify v4 es de solo lectura) o la **REST API** con `curl`
    `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `DATABASE_URL`, `DIRECT_URL`,
    `SUPABASE_SERVICE_ROLE_KEY`, `APP_BASE_URL`, `AGENT_WORKER_SECRET` (**obligatoria**: sin ella /api/health da 503 y el agente no corre),
    `LEADS_WEBHOOK_SECRET`, `OPENROUTER_API_KEY`, `AGENT_MODEL` (opcional),
-   `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, y las de Zernio/S3 si ya existen. Lista
+| **WhatsApp por QR** | Bridge propio persistente: `services/whatsmeow/README.md` | canal |
    completa y explicada en `.env.example`.
 4. **Deploy**: `POST /api/v1/deploy?uuid=<uuid>`; sigue `GET /api/v1/deployments/<id>`
    hasta `finished`. Las migraciones corren solas al arrancar (entrypoint).
@@ -133,7 +133,7 @@ AGENT_WORKER_SECRET='<el mismo de Coolify>' node scripts/seed-demo.mjs --url htt
 ```
 
 Luego invoca `probar-instancia`. Reporta: URL, credenciales demo (una sola vez),
-proyecto Supabase (ref), app de Coolify (uuid), y que quedo pendiente (Zernio, logo
+| **WhatsApp por QR** | Bridge propio persistente: `services/whatsmeow/README.md` | canal |
 real, dominio de correo).
 
 ## Diagnostico rapido
