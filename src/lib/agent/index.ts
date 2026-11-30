@@ -29,7 +29,7 @@ export interface RunAgentResult {
 
 /**
  * Ejecuta el agente para UNA conversacion:
- * 1. Carga el historial de ese hilo (no del contacto: WhatsApp e Instagram no se mezclan)
+ * 1. Carga el historial de ese hilo (no del contacto)
  * 2. Resuelve prompt, tools y modelo del canal; agrega CONTEXTO (cliente, pipeline,
  *    datos a averiguar) y EQUIPO (si puede asignar)
  * 3. Loop de tool_calls hasta finish_reason=stop (o hasta una tool con `stop`)
@@ -54,12 +54,8 @@ export async function runAgentForConversation(conversationId: string): Promise<R
 
   const config = await getAgentConfig(channel);
   if (!config.enabled) return { ok: false, reason: `agent_disabled_for_${channel}` };
-  const replyOnly = conversation.provider === "wasender";
-  const reglasAgenda = replyOnly
-    ? REGLAS_ASISTENCIA_AGENDA.replace(/Enviar el enlace activa[^`]*$/, "No se envían seguimientos ni recordatorios. Responde únicamente cuando el cliente escribe.")
-    : REGLAS_ASISTENCIA_AGENDA;
-  const instrucciones = config.systemPrompt + (getConfig().agente.agenda?.asistenciaEquipo ? `\n\n${reglasAgenda}` : "")
-    + (replyOnly ? "\n\nEsta conexión solo responde a mensajes entrantes. No programes seguimientos ni prometas escribir más tarde." : "");
+  const instrucciones = config.systemPrompt
+    + (getConfig().agente.agenda?.asistenciaEquipo ? `\n\n${REGLAS_ASISTENCIA_AGENDA}` : "");
 
   const collapsed = await loadHistory(conversationId);
   if (collapsed === "empty") return { ok: false, reason: "no_history" };
@@ -199,7 +195,7 @@ export async function runAgentForConversation(conversationId: string): Promise<R
       return { ok: false, reason: `send_failed: ${entrega.error ?? "unknown"}`, toolCalls };
     }
 
-    if (!replyOnly && getConfig().agente.agenda?.seguimiento && entrega.messageId) {
+    if (getConfig().agente.agenda?.seguimiento && entrega.messageId) {
       try {
         await programarSeguimientoAgenda(conversation.id, entrega.messageId, reply);
       } catch (error) {
