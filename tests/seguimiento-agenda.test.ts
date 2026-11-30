@@ -42,18 +42,12 @@ afterEach(async () => { vi.unstubAllEnvs(); await pg?.close(); });
 
 const programar = () => programarSeguimientoAgenda("hilo", "enlace", "Puedes elegir tu hora aquí: https://agenda.example/consulta");
 
-it("no programa seguimientos para la conexión por QR", async () => {
+it("programa y envía el seguimiento también por WhatsApp (WaSender)", async () => {
   await state.db.update(conversations).set({ provider: "wasender" });
   await programar();
-  expect(await state.db.select().from(bookingFollowups)).toHaveLength(0);
-});
-
-it("descarta un seguimiento pendiente si el hilo ahora usa QR", async () => {
-  await programar();
-  await state.db.update(conversations).set({ provider: "wasender" });
+  expect(await state.db.select().from(bookingFollowups)).toHaveLength(1);
   await procesarSeguimientosAgenda(despues(30));
-  expect(state.deliver).not.toHaveBeenCalled();
-  expect((await state.db.select().from(bookingFollowups))[0].reason).toBe("reply_only_connection");
+  expect(state.deliver).toHaveBeenCalledTimes(1);
 });
 
 it("persiste el vencimiento a 30 minutos, no adelanta el envío ni duplica al reenviar enlace o ejecutar dos workers", async () => {
