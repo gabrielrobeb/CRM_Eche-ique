@@ -81,6 +81,13 @@ export async function obtenerQr(): Promise<string | null> {
   return Buffer.from(await response.arrayBuffer()).toString("base64");
 }
 
+/** Descarga un archivo recibido (`GET /media/{id}`). */
+export async function descargarMedia(id: string): Promise<Uint8Array> {
+  const response = await llamar(`/media/${encodeURIComponent(id)}`, { accept: "*/*" });
+  if (!response.ok) throw new Error(await mensajeDeError(response));
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 export async function desvincular(): Promise<void> {
   const response = await llamar("/users/logout", { method: "POST" });
   // 409: ya estaba desvinculado, que es lo que se pedía.

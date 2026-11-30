@@ -14,7 +14,13 @@ export const webhookSchema = z.object({
 }).passthrough();
 export type WasenderWebhook = z.infer<typeof webhookSchema>;
 
-const media = z.object({ caption: z.string().optional() }).passthrough().optional();
+const media = z.object({
+  id: z.string().optional(),
+  mime_type: z.string().optional(),
+  file_name: z.string().optional(),
+  file_size: z.number().optional(),
+  caption: z.string().optional(),
+}).passthrough().optional();
 const mensajeSchema = z.object({
   id: z.string().min(1).max(200),
   type: z.string(),
@@ -42,6 +48,29 @@ export interface WasenderMessage {
   type: TipoMensaje;
   fromMe: boolean;
   timestamp: number;
+  /** Archivo adjunto (imagen o documento) que se guarda en la ficha del contacto. */
+  media: AdjuntoWasender | null;
+}
+
+export interface AdjuntoWasender {
+  id: string;
+  mime: string;
+  name: string;
+  size: number | null;
+}
+
+const EXTENSION: Record<string, string> = {
+  "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+};
+
+function adjunto(type: TipoMensaje, raw: { id?: string; mime_type?: string; file_name?: string; file_size?: number } | undefined, timestamp: number): AdjuntoWasender | null {
+  if ((type !== "image" && type !== "document") || !raw?.id || !raw.mime_type) return null;
+  const mime = raw.mime_type.split(";")[0].trim().toLowerCase();
+  const fecha = new Date(timestamp * 1000).toISOString().slice(0, 10);
+  const name = raw.file_name?.trim() || `${type === "image" ? "imagen" : "documento"}-whatsapp-${fecha}.${EXTENSION[mime] ?? "bin"}`;
+  return { id: raw.id, mime, name: name.slice(0, 200), size: raw.file_size ?? null };
 }
 
 /** Solo chats privados: fuera grupos (@g.us), estados (status@broadcast) y canales. */
@@ -70,6 +99,7 @@ export function normalizarMensaje(raw: unknown): WasenderMessage | null {
     phone: phoneFromChat ?? (phoneField && phoneField.length >= 5 ? phoneField : null),
     name: (m.from_me ? "" : m.from_name ?? m.chat_name ?? "").slice(0, 256),
     text, type, fromMe: m.from_me, timestamp: m.timestamp,
+    media: adjunto(type, m.type === "image" ? m.image : m.type === "document" ? m.document : undefined, m.timestamp),
   };
 }
 

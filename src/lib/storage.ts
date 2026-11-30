@@ -60,6 +60,8 @@ export const ALLOWED_MIME: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
 };
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
@@ -73,6 +75,14 @@ export async function signUpload(key: string, mime: string): Promise<string> {
     new PutObjectCommand({ Bucket: bucket(), Key: key, ContentType: mime }),
     { expiresIn: UPLOAD_URL_TTL }
   );
+}
+
+/**
+ * Subida desde el servidor. Solo para archivos que llegan por un canal (un PDF que el
+ * cliente manda por WhatsApp): ahi no hay navegador que pueda usar la URL firmada.
+ */
+export async function putObject(key: string, body: Uint8Array, mime: string): Promise<void> {
+  await s3().send(new PutObjectCommand({ Bucket: bucket(), Key: key, Body: body, ContentType: mime }));
 }
 
 /** URL firmada de lectura. `inline` abre en el navegador (PDF/imagen); si no, descarga. */

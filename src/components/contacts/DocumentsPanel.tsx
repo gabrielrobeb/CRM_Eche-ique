@@ -36,7 +36,7 @@ interface Upload {
   error?: string;
 }
 
-const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp";
+const ACCEPT = "application/pdf,image/jpeg,image/png,image/webp,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const MAX_MB = 20;
 
 function formatSize(bytes: number) {
@@ -204,9 +204,9 @@ export function DocumentsPanel({ contactId }: { contactId: string }) {
             className="w-full rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground hover:border-primary/50 hover:text-foreground cursor-pointer transition-colors disabled:cursor-not-allowed"
           >
             <UploadCloud className="h-5 w-5 mx-auto mb-2" />
-            Arrastra un PDF o una imagen, o toca para elegir.
+            Arrastra un PDF, un Word o una imagen, o toca para elegir.
             <span className="block text-xs mt-1 text-muted-foreground/80">
-              PDF, JPG, PNG o WebP · hasta {MAX_MB} MB
+              PDF, Word, JPG, PNG o WebP · hasta {MAX_MB} MB
             </span>
           </button>
         ) : (

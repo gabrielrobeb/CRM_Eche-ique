@@ -2,6 +2,8 @@ import { after, NextRequest, NextResponse } from "next/server";
 import { esEventoDeMensajes, normalizarMensaje, verifyWasenderSignature, webhookSchema, type WasenderMessage } from "@/lib/wasender/protocol";
 import { ingestWasenderMessages } from "@/lib/wasender/ingest";
 import { getWorkerBaseUrl, triggerAgentWorker } from "@/lib/agent/trigger";
+import { descargarMedia } from "@/lib/wasender/client";
+import { guardarArchivoRecibido } from "@/lib/documents";
 
 export const runtime = "nodejs";
 
@@ -19,9 +21,23 @@ export async function POST(request: NextRequest) {
   if (mensajes.length === 0) return NextResponse.json({ ignored: true });
   try {
     // Confirmar solo después de persistir: WaSender reintenta si la respuesta no es 2xx.
-    const jobs = await ingestWasenderMessages(mensajes);
+    const { jobs, archivos } = await ingestWasenderMessages(mensajes);
     const base = getWorkerBaseUrl(request.headers);
-    after(async () => { if (jobs.length) await triggerAgentWorker(jobs, base, "wasender"); });
+    after(async () => {
+      if (jobs.length) await triggerAgentWorker(jobs, base, "wasender");
+      // Los archivos se descargan fuera del webhook: WaSender no espera a que se suban.
+      for (const archivo of archivos) {
+        try {
+          await guardarArchivoRecibido({
+            contactId: archivo.contactId, claveExterna: archivo.claveExterna,
+            name: archivo.media.name, mime: archivo.media.mime,
+            data: await descargarMedia(archivo.media.id),
+          });
+        } catch (error) {
+          console.error("[wasender] No se pudo guardar el archivo recibido", error);
+        }
+      }
+    });
     return NextResponse.json({ received: true });
   } catch (error) {
     console.error("[wasender] No se pudo persistir el mensaje", error);

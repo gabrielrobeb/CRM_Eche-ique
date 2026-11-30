@@ -37,7 +37,7 @@ describe("WhatsApp via wasender.dev", () => {
   it("normaliza un texto privado", () => {
     expect(normalizarMensaje(mensaje)).toEqual({
       id: mensaje.id, chat: "56922222222@s.whatsapp.net", phone: "56922222222", name: "Cliente",
-      text: "Hola", type: "text", fromMe: false, timestamp: 1796000000,
+      text: "Hola", type: "text", fromMe: false, timestamp: 1796000000, media: null,
     });
   });
 
@@ -75,5 +75,22 @@ describe("WhatsApp via wasender.dev", () => {
 
   it("separa los IDs de mensaje por número conectado", () => {
     expect(wasenderMessageId("56911111111", "abc")).not.toBe(wasenderMessageId("56933333333", "abc"));
+  });
+});
+
+describe("archivos recibidos por WhatsApp", () => {
+  it("extrae el adjunto de un documento con su nombre", () => {
+    const m = normalizarMensaje({ ...mensaje, type: "document", text: undefined,
+      document: { id: "med1", mime_type: "application/pdf", file_name: "contrato.pdf", file_size: 2048, caption: "mi contrato" } });
+    expect(m?.media).toEqual({ id: "med1", mime: "application/pdf", name: "contrato.pdf", size: 2048 });
+    expect(m?.text).toBe("mi contrato");
+  });
+  it("nombra las fotos sin nombre por tipo y fecha", () => {
+    const m = normalizarMensaje({ ...mensaje, type: "image", text: undefined, image: { id: "med2", mime_type: "image/jpeg" } });
+    expect(m?.media?.name).toBe("imagen-whatsapp-2026-11-30.jpg");
+  });
+  it("los audios y textos no traen adjunto", () => {
+    expect(normalizarMensaje({ ...mensaje, type: "voice", text: undefined, voice: { id: "v", mime_type: "audio/ogg" } })?.media).toBeNull();
+    expect(normalizarMensaje(mensaje)?.media).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import {
   deleteObject,
   deleteObjects,
   objectSize,
+  putObject,
   safeFilename,
   signDownload,
   signUpload,
@@ -91,7 +92,7 @@ export type BeginUploadResult =
 
 export async function beginUpload(input: BeginUploadInput): Promise<BeginUploadResult> {
   if (!ALLOWED_MIME[input.mime]) {
-    return { ok: false, error: "Solo se aceptan PDF e imagenes (JPG, PNG, WebP)." };
+    return { ok: false, error: "Solo se aceptan PDF, Word e imagenes (JPG, PNG, WebP)." };
   }
   if (!Number.isFinite(input.size) || input.size <= 0) {
     return { ok: false, error: "Archivo vacio." };
@@ -130,6 +131,47 @@ export async function beginUpload(input: BeginUploadInput): Promise<BeginUploadR
 
   const uploadUrl = await signUpload(storageKey, input.mime);
   return { ok: true, id, uploadUrl };
+}
+
+export interface ArchivoRecibido {
+  contactId: string;
+  /** Identificador estable del mensaje: un reintento del webhook no duplica el archivo. */
+  claveExterna: string;
+  name: string;
+  mime: string;
+  data: Uint8Array;
+}
+
+/**
+ * Guarda un archivo que el cliente mandó por un canal (WhatsApp) en los documentos de su
+ * ficha. Lo sube el servidor, no el navegador. Devuelve false si se descartó.
+ */
+export async function guardarArchivoRecibido(input: ArchivoRecibido): Promise<boolean> {
+  if (!ALLOWED_MIME[input.mime] || input.data.byteLength === 0 || input.data.byteLength > MAX_FILE_BYTES) return false;
+  const clave = input.claveExterna.replace(/[^a-zA-Z0-9_-]+/g, "-").slice(0, 120);
+  const filename = safeFilename(input.name, input.mime);
+  const storageKey = `contacts/${input.contactId}/canal-${clave}/${filename}`;
+  const [existente] = await db.select({ id: documents.id }).from(documents)
+    .where(eq(documents.storageKey, storageKey)).limit(1);
+  if (existente) return true;
+
+  const contactDeals = await db.select({ id: deals.id, stageId: deals.stageId })
+    .from(deals).where(eq(deals.contactId, input.contactId));
+  const deal = contactDeals.length === 1 ? contactDeals[0] : null;
+
+  await putObject(storageKey, input.data, input.mime);
+  await db.insert(documents).values({
+    contactId: input.contactId,
+    dealId: deal?.id ?? null,
+    stageId: deal?.stageId ?? null,
+    name: input.name.trim().slice(0, 200) || filename,
+    mime: input.mime,
+    size: input.data.byteLength,
+    storageKey,
+    status: "ready",
+    uploadedBy: null,
+  }).onConflictDoNothing({ target: documents.storageKey });
+  return true;
 }
 
 export type ConfirmResult = { ok: true } | { ok: false; error: string };
