@@ -8,9 +8,7 @@ import { cn } from "@/lib/utils";
 import { avatarBg, getInitials } from "@/lib/avatar";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
-import type { Channel } from "@/lib/channels/types";
 import { CHANNEL_COLORS, ChannelIcon } from "@/components/icons/channels";
-import { ChannelFilter } from "./ChannelFilter";
 
 interface Props {
   conversations: ConversationListItem[];
@@ -19,24 +17,12 @@ interface Props {
 
 export function ConversationsList({ conversations, selectedId }: Props) {
   const [search, setSearch] = useState("");
-  const [channel, setChannel] = useState<Channel | "all">("all");
-
-  const counts = useMemo(() => {
-    const acc: Record<string, number> = {};
-    for (const c of conversations) acc[c.channel] = (acc[c.channel] ?? 0) + 1;
-    return acc;
-  }, [conversations]);
 
   const filtered = useMemo(() => {
-    const byChannel =
-      channel === "all"
-        ? conversations
-        : conversations.filter((c) => c.channel === channel);
-
     const q = search.trim().toLowerCase();
-    if (!q) return byChannel;
+    if (!q) return conversations;
     const digits = q.replace(/\D/g, "");
-    return byChannel.filter((c) => {
+    return conversations.filter((c) => {
       if (c.name?.toLowerCase().includes(q)) return true;
       if (c.lastBody?.toLowerCase().includes(q)) return true;
       if (c.handle?.toLowerCase().includes(q)) return true;
@@ -44,7 +30,7 @@ export function ConversationsList({ conversations, selectedId }: Props) {
         return true;
       return false;
     });
-  }, [conversations, search, channel]);
+  }, [conversations, search]);
 
   return (
     <aside
@@ -74,7 +60,7 @@ export function ConversationsList({ conversations, selectedId }: Props) {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por nombre, usuario o telefono"
+            placeholder="Buscar por nombre o telefono"
             className="w-full h-8 pl-8 pr-7 text-[12px] rounded-md border border-border/70 bg-muted/40 placeholder:text-muted-foreground focus:outline-none focus:bg-card focus:border-border focus:ring-2 focus:ring-primary/20 transition-colors"
           />
           {search && (
@@ -90,8 +76,6 @@ export function ConversationsList({ conversations, selectedId }: Props) {
         </div>
       </div>
 
-      <ChannelFilter value={channel} onChange={setChannel} counts={counts} />
-
       <div className="flex-1 overflow-auto">
         {conversations.length === 0 ? (
           <div className="px-4 py-12 text-center">
@@ -99,7 +83,7 @@ export function ConversationsList({ conversations, selectedId }: Props) {
               Aun no hay conversaciones.
             </p>
             <p className="text-xs text-muted-foreground mt-1">
-              Cuando alguien te escriba por WhatsApp, Instagram o Messenger,
+              Cuando alguien te escriba por WhatsApp,
               va a aparecer aca.
             </p>
           </div>
@@ -109,7 +93,7 @@ export function ConversationsList({ conversations, selectedId }: Props) {
               Sin resultados para &quot;{search}&quot;
             </p>
             <p className="text-xs text-muted-foreground/70 mt-1">
-              Probá buscando por nombre, usuario o número.
+              Probá buscando por nombre o número.
             </p>
           </div>
         ) : (

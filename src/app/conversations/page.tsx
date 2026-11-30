@@ -27,7 +27,7 @@ export default async function ConversationsPage() {
           Selecciona una conversacion
         </h2>
         <p className="text-xs text-muted-foreground mt-1.5 max-w-xs text-center">
-          Los mensajes de WhatsApp, Instagram y Messenger aparecen a la
+          Los mensajes de WhatsApp aparecen a la
           izquierda. Tocar cualquiera para ver el historial y responder.
         </p>
         {conversations.length === 0 && (

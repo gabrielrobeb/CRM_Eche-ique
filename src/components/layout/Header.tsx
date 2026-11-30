@@ -63,11 +63,8 @@ export function Header() {
             placeholder="Buscar contactos, conversaciones..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-9 pr-12 h-9 bg-muted/30 border-transparent hover:bg-muted/50 focus:bg-card focus:border-border focus:ring-2 focus:ring-primary/20 text-[13px] transition-colors"
+            className="pl-9 pr-3 h-9 bg-muted/30 border-transparent hover:bg-muted/50 focus:bg-card focus:border-border focus:ring-2 focus:ring-primary/20 text-[13px] transition-colors"
           />
-          <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:flex">
-            <span className="text-xs">⌘</span>K
-          </kbd>
         </div>
       </div>
 

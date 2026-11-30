@@ -105,7 +105,7 @@ export default async function DashboardPage() {
             <div className="p-3.5 rounded-xl bg-card border border-border/60">
               <p className="font-medium">1. Conecta un canal</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Configuracion → Canales: WhatsApp, Instagram o Messenger
+                Configuracion → Canales: WhatsApp por QR
               </p>
             </div>
             <div className="p-3.5 rounded-xl bg-card border border-border/60">
