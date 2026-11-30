@@ -1,6 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
+
+/** El origen de la URL no cambia mientras la pagina esta abierta: no hay a que suscribirse. */
+const sinSuscripcion = () => () => {};
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
@@ -25,6 +28,9 @@ import { PushSettings } from "@/components/settings/PushSettings";
 import { CerrarSesion } from "@/components/settings/CerrarSesion";
 
 export default function SettingsPage() {
+  // La URL se arma en el navegador: calcularla durante el render daba un HTML distinto
+  // en el servidor y en el cliente (error de hidratacion).
+  const origen = useSyncExternalStore(sinSuscripcion, () => window.location.origin, () => "");
   const [stages, setStages] = useState<
     Array<{ id: string; name: string; color: string; order: number }>
   >([]);
@@ -153,7 +159,7 @@ export default function SettingsPage() {
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <code className="flex-1 text-sm bg-muted p-2 rounded font-mono truncate">
-                  POST {typeof window !== "undefined" ? window.location.origin : "http://localhost:3000"}/api/webhooks/leads
+                  POST {origen}/api/webhooks/leads
                 </code>
                 <button
                   onClick={() => {
@@ -170,13 +176,13 @@ export default function SettingsPage() {
               </div>
               <div className="p-3 rounded-lg bg-muted/50 text-xs font-mono">
                 <p className="text-muted-foreground mb-1">Ejemplo:</p>
-                <p>curl -X POST {typeof window !== "undefined" ? window.location.origin : "http://localhost:3000"}/api/webhooks/leads \</p>
+                <p>curl -X POST {origen}/api/webhooks/leads \</p>
                 <p className="pl-4">-H &quot;Content-Type: application/json&quot; \</p>
                 <p className="pl-4">-d &apos;{`{"name":"Juan","email":"j@test.com","phone":"555-1234"}`}&apos;</p>
               </div>
               <p className="text-xs text-muted-foreground">
                 Soporta campos en espanol e ingles: name/nombre, email/correo, phone/telefono, company/empresa, notes/notas.
-                Si <code className="bg-muted px-1 rounded">LEADS_WEBHOOK_SECRET</code> esta definido, hay que mandarlo en el header{" "}
+                Requiere <code className="bg-muted px-1 rounded">LEADS_WEBHOOK_SECRET</code> en el servidor (sin el, el webhook esta desactivado) y mandarlo en el header{" "}
                 <code className="bg-muted px-1 rounded">x-webhook-secret</code>.
               </p>
             </div>
