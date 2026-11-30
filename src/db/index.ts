@@ -51,7 +51,9 @@ function crearClienteLocal() {
   }
 
   const cliente = new PGlite({
-    dataDir: join(process.cwd(), CARPETA_BASE_LOCAL),
+    // Solo existe en modo local. Sin el comentario, Turbopack rastrea todo el proyecto
+    // por este acceso dinamico y mete docs, tests y specs en el paquete del servidor.
+    dataDir: join(/*turbopackIgnore: true*/ process.cwd(), CARPETA_BASE_LOCAL),
     extensions: { pgcrypto },
   });
   return drizzleLocal(cliente, { schema });
