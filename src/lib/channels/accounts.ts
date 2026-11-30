@@ -30,7 +30,7 @@ export async function getAccountById(id: string | null | undefined): Promise<Cha
 /** Solo cuentas del conector activo; las antiguas permanecen en la base. */
 export async function listAccounts(tenantId?: string | null): Promise<ChannelAccount[]> {
   const rows = await db.select().from(channelAccounts).where(and(
-    eq(channelAccounts.provider, "whatsmeow"),
+    eq(channelAccounts.provider, "wasender"),
     ...(tenantId ? [eq(channelAccounts.tenantId, tenantId)] : []),
   )).orderBy(asc(channelAccounts.createdAt));
   return rows.map(mapRow);

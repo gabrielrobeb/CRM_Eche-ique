@@ -385,7 +385,7 @@ export async function ingestMessage(
     return { duplicate: false, messageId, jobId: null };
   }
 
-  if (conv.provider !== "whatsmeow") await maybeReactivateAfterInactivity(conv.id, conv.contactId);
+  if (conv.provider !== "wasender") await maybeReactivateAfterInactivity(conv.id, conv.contactId);
 
   const tooOld = Date.now() - sentAt.getTime() > MAX_AGE_FOR_AGENT_MS;
   const shouldEnqueue = (input.enqueueAgent ?? true) && !tooOld;

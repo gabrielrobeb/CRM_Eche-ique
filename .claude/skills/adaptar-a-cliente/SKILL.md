@@ -40,7 +40,7 @@ chat. Lo tipico que hace falta:
    proyecto ya creado). Sin esto se puede hacer todo menos desplegar.
 3. **Clave de OpenRouter** (si no, el agente no responde y la demo queda sin IA).
 
-Configura WhatsApp por QR desde Configuración → Canales. El despliegue del bridge se explica en `services/whatsmeow/README.md`.
+Configura WhatsApp por QR desde Configuración → Canales. La configuración de WaSender (token y webhook) se explica en `docs/WASENDER.md`.
 
 ## 2. Especificar
 
@@ -77,8 +77,8 @@ con `ok: true`, datos demo cargados (`npm run seed -- --url https://...`).
 
 ## 6. Conectar canales (opcional ahora)
 
-Configura WhatsApp por QR desde Configuración → Canales. El despliegue del bridge se explica en `services/whatsmeow/README.md`.
-Si aún no está desplegado el bridge, deja los pasos de conexión en el resumen: la demo funciona con el simulador.
+Configura WhatsApp por QR desde Configuración → Canales. La configuración de WaSender (token y webhook) se explica en `docs/WASENDER.md`.
+Si aún no hay número en WaSender, deja los pasos de conexión en el resumen: la demo funciona con el simulador.
 
 ## 7. Probar
 
@@ -92,7 +92,7 @@ Un mensaje con:
 - **URL** de la instancia y `/api/health`.
 - **Acceso demo**: email y contrasena del admin creado (pedir cambiarla).
 - **Que se construyo**: marca, etapas, campos, modulos, prompt del agente (resumen).
-- **Cómo seguir**: vincular WhatsApp por QR desde Configuración → Canales; consultar `services/whatsmeow/README.md` para desplegar el bridge.
+- **Cómo seguir**: vincular WhatsApp por QR desde Configuración → Canales; consultar `docs/WASENDER.md` para configurar WaSender.
   catalogo real, ajustar el prompt desde Ajustes -> Agente.
 - **Pendientes y decisiones** que tomaste solo.
 - Tiempo total del flujo.

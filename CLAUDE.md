@@ -15,22 +15,22 @@ va en configuracion o en modulos, y lo hace Claude guiado por las skills de
 Next.js 16 (App Router) + React 19 + TypeScript strict · Tailwind 4 + shadcn/ui ·
 Drizzle ORM sobre **Supabase Postgres** (RLS en todas las tablas) · **Supabase Auth**
 (email + password; roles `admin` / `asesor` en `team_members`) · mensajeria por
-un **bridge propio en Go con whatsmeow** · agente por **OpenRouter** (modelo por
+**wasender.dev** (WhatsApp por QR como servicio, por API) · agente por **OpenRouter** (modelo por
 `AGENT_MODEL`) · Web Push + PWA · Docker multi-stage para **Coolify** (migraciones al
 arrancar, `/api/health`).
 
 ```
-Cliente (WhatsApp) -> bridge Go -> POST /api/webhooks/whatsmeow
+Cliente (WhatsApp) -> wasender.dev -> POST /api/webhooks/wasender
    -> firma HMAC + persistencia + deduplicación -> ingest.ts (contacto, conversación, mensaje, job)
    -> worker /api/agent/process -> src/lib/agent (prompt + CONTEXTO + tools)
-   -> deliverMessage -> conector.enviar (whatsmeow | simulador)
+   -> deliverMessage -> conector.enviar (wasender | simulador)
 ```
 
 | Carpeta | Que es |
 |---|---|
 | `src/app/` | Paginas y rutas de API del nucleo. `/m/[modulo]` y `/api/m/[modulo]` despachan a los modulos. |
 | `src/lib/config/` | Lectura y validacion de `config/cliente.ts`; marca -> CSS vars; campos personalizados. |
-| `src/lib/channels/` | `conector.ts` (interfaz), `conectores/` (whatsmeow, simulador), `webhook.ts`, `deliver.ts`, `ingest.ts`. |
+| `src/lib/channels/` | `conector.ts` (interfaz), `conectores/` (wasender, simulador), `webhook.ts`, `deliver.ts`, `ingest.ts`. |
 | `src/lib/agent/` | Loop, prompt generico, registro de tools (nucleo + modulos), config por canal. |
 | `src/lib/modules/` | Tipos del contrato de modulo, registro generado, resolucion de rutas. |
 | `src/lib/reportes.ts`, `seed-demo.ts`, `simulador.ts` | Reportes reales, datos demo, simulador. |
@@ -61,7 +61,7 @@ de propiedades y agendamiento de visitas, y despliegalo en mi Coolify."*
 | 3. Configurar | `config/cliente.ts` (desde una plantilla de `config/plantillas/` o desde cero), `config/modulos.json`, `public/marca/`, `npm run pwa:icons`. | `adaptar-a-cliente` |
 | 4. Construir | Modulos nuevos en `modules/` que la spec requiera. | `crear-modulo` |
 | 5. Desplegar | Proyecto Supabase, migraciones, primer admin, app en Coolify, variables, deploy. | `deploy-coolify` |
-| 6. Conectar | WhatsApp por QR desde Configuración → Canales. | `services/whatsmeow/README.md` |
+| 6. Conectar | WhatsApp por QR (WaSender) desde Configuración → Canales. | `docs/WASENDER.md` |
 | 7. Probar | `scripts/verificar-instancia.mjs`: health, login, marca, pipeline, simulador -> agente -> etapa, modulos. Corregir hasta verde. | `probar-instancia` |
 | 8. Entregar | URL, credenciales de la cuenta demo, resumen de lo construido y lo pendiente. | `adaptar-a-cliente` |
 
@@ -105,9 +105,9 @@ un segundo. Lo que necesita base o navegador se prueba con `verificar-instancia`
   plantillas pasan por ahi; el conector se elige por `conversations.provider`.
 - **La conversacion no es el contacto.** Una persona puede tener hilo de WhatsApp y de
   Instagram; la ruta es `/conversations/[conversationId]`.
-- **Idempotencia de mensajes**: índice único parcial sobre `messages.external_id` y claves del bridge por cuenta + ID. El bridge reintenta hasta que el CRM confirma la persistencia.
-- **Sesión persistente**: el socket de WhatsApp vive durante todo el proceso, no durante una petición HTTP. Guardar sesión y cola en un volumen persistente.
-- **`WHATSMEOW_BRIDGE_SECRET` debe coincidir** en el CRM y el bridge. Solo administradores pueden consultar el QR o gestionar la conexión.
+- **Idempotencia de mensajes**: índice único parcial sobre `messages.external_id` y claves `wasender:<numero>:<id>`. WaSender reintenta el webhook hasta recibir 2xx, y el CRM solo confirma después de persistir.
+- **La sesión de WhatsApp vive en WaSender**, no en el CRM: no hay socket ni volumen propio. El CRM solo necesita `WASENDER_TOKEN` (token del canal) y `WASENDER_WEBHOOK_SECRET`.
+- **`WASENDER_WEBHOOK_SECRET` es el secreto de firma del webhook en WaSender** (`x-wasender-signature: sha256=<hex>`). Solo administradores pueden consultar el QR o gestionar la conexión.
 - **Solo WhatsApp por QR**: no registrar proveedores anteriores ni volver a habilitar OAuth, plantillas, grupos o seguimientos automáticos. Los historiales anteriores permanecen en la base, sin transporte activo.
 - **Agente de WhatsApp** (`agent_configs`): hereda prompt y herramientas de la configuración global. Los tipos de otros canales solo conservan la lectura del historial.
 - **Pausa del agente**: por conversacion (`PATCH /api/conversations/:id/agente`);
@@ -214,7 +214,7 @@ npm run db:status           # que esta aplicado y que falta
 npm run admin:crear -- --email a@b.com --password 'xxxxxxxx'
 npm run seed                # datos de demostracion (via POST /api/seed/demo)
 node scripts/verificar-instancia.mjs --url https://crm.cliente.com --email ... --password ...
-Ver conexión y despliegue: `services/whatsmeow/README.md`.
+Ver conexión de WhatsApp: `docs/WASENDER.md`.
 npm run pwa:icons           # iconos desde public/marca/icono.png
 ```
 

@@ -1,7 +1,7 @@
 import "server-only";
 import type { Conector, ConversationRow, EstadoConector } from "../conector";
 import { simulador } from "./simulador";
-import { whatsmeow } from "./whatsmeow";
+import { wasender } from "./wasender";
 
 /**
  * Registro de conectores. La clave es `conversations.provider`.
@@ -9,7 +9,7 @@ import { whatsmeow } from "./whatsmeow";
  */
 const CONECTORES: Record<string, Conector> = {
   [simulador.id]: simulador,
-  [whatsmeow.id]: whatsmeow,
+  [wasender.id]: wasender,
 };
 
 export function listarConectores(): Conector[] {

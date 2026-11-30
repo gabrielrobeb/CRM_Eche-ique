@@ -10,5 +10,5 @@ export async function GET() {
   if ("response" in auth) return auth.response;
   const tenantId = await resolveDefaultTenantId();
   const [accounts, conectores] = await Promise.all([listAccounts(tenantId), estadoConectores()]);
-  return NextResponse.json({ accounts, conectores, config: { whatsappProvider: "whatsmeow" } });
+  return NextResponse.json({ accounts, conectores, config: { whatsappProvider: "wasender" } });
 }

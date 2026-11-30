@@ -54,7 +54,7 @@ export async function runAgentForConversation(conversationId: string): Promise<R
 
   const config = await getAgentConfig(channel);
   if (!config.enabled) return { ok: false, reason: `agent_disabled_for_${channel}` };
-  const replyOnly = conversation.provider === "whatsmeow";
+  const replyOnly = conversation.provider === "wasender";
   const reglasAgenda = replyOnly
     ? REGLAS_ASISTENCIA_AGENDA.replace(/Enviar el enlace activa[^`]*$/, "No se envían seguimientos ni recordatorios. Responde únicamente cuando el cliente escribe.")
     : REGLAS_ASISTENCIA_AGENDA;

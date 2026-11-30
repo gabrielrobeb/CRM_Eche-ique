@@ -56,9 +56,10 @@ export const esquemaEnv = z.object({
   AGENT_MODEL: opcional,
   AGENDA_URL: z.preprocess(vacioComoAusente, z.union([z.literal("[LINK]"), z.string().url().refine((v) => /^https?:\/\//.test(v), "AGENDA_URL debe usar http o https")]).optional()),
 
-  // --- WhatsApp por QR ---
-  WHATSMEOW_BRIDGE_URL: opcional,
-  WHATSMEOW_BRIDGE_SECRET: opcional,
+  // --- WhatsApp via wasender.dev ---
+  WASENDER_TOKEN: opcional,
+  WASENDER_WEBHOOK_SECRET: opcional,
+  WASENDER_API_URL: opcional,
 
   // --- Push (Web Push / VAPID) ---
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: opcional,
@@ -118,7 +119,7 @@ export function capacidades() {
   const e = process.env;
   return {
     agente: hasAgentKey(),
-    whatsappQr: Boolean(e.WHATSMEOW_BRIDGE_URL && e.WHATSMEOW_BRIDGE_SECRET),
+    whatsappQr: Boolean(e.WASENDER_TOKEN && e.WASENDER_WEBHOOK_SECRET),
     push: Boolean(e.NEXT_PUBLIC_VAPID_PUBLIC_KEY && e.VAPID_PRIVATE_KEY),
     documentos: Boolean(e.S3_ENDPOINT && e.S3_BUCKET && e.S3_ACCESS_KEY_ID && e.S3_SECRET_ACCESS_KEY),
   };

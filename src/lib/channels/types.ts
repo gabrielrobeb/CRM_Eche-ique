@@ -6,7 +6,7 @@ export type Channel = (typeof CHANNELS)[number];
 /** Solo WhatsApp se puede conectar; los otros tipos permiten leer el historial. */
 export const ACTIVE_CHANNELS: readonly Channel[] = ["whatsapp"];
 
-export const PROVIDERS = ["whatsmeow", "simulador"] as const;
+export const PROVIDERS = ["wasender", "simulador"] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
 export const CHANNEL_LABELS: Record<Channel, string> = {

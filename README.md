@@ -46,7 +46,7 @@ pero no hace falta ser miembro de nada para que sea tuyo.
   el plan gratuito alcanza), o tu propio Postgres mas GoTrue en el VPS (ver
   [`docs/SUPABASE-EN-VPS.md`](docs/SUPABASE-EN-VPS.md)).
 - Para desplegar: un VPS con **Coolify** y un dominio.
-- Opcional: **OpenAI** (agente) y bucket S3 (documentos). WhatsApp usa el bridge propio por QR.
+- Opcional: **OpenAI** (agente) y bucket S3 (documentos). WhatsApp se conecta por QR a traves de wasender.dev.
 - **Claude Code** con el repo abierto; ver [`CLAUDE.md`](CLAUDE.md) y
   [`docs/MCP.md`](docs/MCP.md).
 
@@ -94,7 +94,7 @@ npm run dev                       # http://localhost:3000
    cuenta queda como administrador**. Despues se cierra solo.
 2. En el inicio pulsa **Cargar demo** (o `npm run seed`) para ver el CRM lleno.
 3. Abre **Simulador** y chatea con el agente (necesita `OPENAI_API_KEY`).
-4. Conecta el número desde Configuración → Canales → WhatsApp por QR. Ver [despliegue del bridge](services/whatsmeow/README.md).
+4. Conecta el número desde Configuración → Canales → WhatsApp por QR. Ver [WhatsApp con WaSender](docs/WASENDER.md).
 
 Sin interfaz: `npm run admin:crear -- --email a@b.com --password 'xxxxxxxx'`.
 
@@ -175,7 +175,7 @@ docs/              MCP, agente, Supabase en tu VPS, entrar con Google, correo
 | `npm run claves:supabase` / `auth:preparar` | base y Auth en tu propio VPS, sin Supabase cloud |
 | `npm run seed` | datos de demostracion (`POST /api/seed/demo`) |
 | `npm run verificar -- --url ...` | autoverificacion de una instancia |
-| WhatsApp por QR | Ver [bridge y despliegue](services/whatsmeow/README.md) |
+| WhatsApp por QR | Ver [WhatsApp con WaSender](docs/WASENDER.md) |
 | `npm run pwa:icons` | iconos de la PWA desde `public/marca/icono.png` |
 | `npm run sync:tokko` | catalogo del modulo propiedades desde Tokko |
 

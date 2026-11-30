@@ -19,7 +19,7 @@ archivo de ejemplo ni en el repo.
 | Supabase | `DATABASE_URL` (pooler 6543) y `DIRECT_URL` (5432) | Dashboard -> Connect | `npm run db:migrar`, variables de la instancia |
 | **Coolify** | URL del panel + API token (scope de escritura o deploy) | Coolify -> Keys & Tokens -> API tokens | Crear la app, variables y deploy (MCP comunitario o `curl` a `/api/v1`) |
 | **OpenRouter** | `OPENROUTER_API_KEY` | openrouter.ai -> Keys | El agente de IA (variable de la instancia) |
-| **WhatsApp por QR** | `WHATSMEOW_BRIDGE_URL` y `WHATSMEOW_BRIDGE_SECRET` | Bridge propio persistente | `services/whatsmeow/README.md` |
+| **WhatsApp por QR** | `WASENDER_TOKEN` y `WASENDER_WEBHOOK_SECRET` | wasender.dev (servicio externo) | `docs/WASENDER.md` |
 | **GitHub** | Acceso al repo del cliente (publico, o deploy key en Coolify) | github.com | Coolify construye desde el repo |
 
 ## Modo cuenta vs modo proyecto en Supabase

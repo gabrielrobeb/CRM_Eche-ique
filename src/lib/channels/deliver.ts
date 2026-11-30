@@ -45,12 +45,12 @@ export async function deliverMessage(
     return { ok: false, messageId: null, error: "conversation_not_found" };
   }
 
-  if (conversation.channel === "whatsapp" && whatsappProvider() === "whatsmeow"
-    && conversation.provider !== "whatsmeow" && conversation.provider !== "simulador") {
-    return { ok: false, messageId: null, error: "Esta conversación pertenece a la conexión anterior. Responde en el nuevo hilo de WhatsApp por QR." };
+  if (conversation.channel === "whatsapp" && whatsappProvider() === "wasender"
+    && conversation.provider !== "wasender" && conversation.provider !== "simulador") {
+    return { ok: false, messageId: null, error: "Esta conversación pertenece a la conexión anterior. Responde en el nuevo hilo de WhatsApp." };
   }
 
-  if (conversation.provider === "whatsmeow" && origin === "agent") {
+  if (conversation.provider === "wasender" && origin === "agent") {
     const { getAgentConfig } = await import("@/lib/agent/config");
     if (!(await getAgentConfig("whatsapp")).enabled) {
       return { ok: false, messageId: null, error: "El bot está apagado en WhatsApp" };

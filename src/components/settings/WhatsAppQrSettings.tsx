@@ -24,16 +24,19 @@ export function WhatsAppQrSettings() {
   const [now, setNow] = useState(() => Date.now());
   const pending = useRef(false);
   const version = useRef(0);
+  /** Pedir QR solo después de tocar Conectar: cada QR consulta a WaSender. */
+  const wantQr = useRef(false);
 
   const load = useCallback(async () => {
     if (pending.current) return;
     pending.current = true;
     const current = version.current;
     try {
-      const res = await fetch("/api/channels/whatsmeow", { cache: "no-store" });
+      const res = await fetch(`/api/channels/wasender${wantQr.current ? "?qr=1" : ""}`, { cache: "no-store" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "No se pudo consultar la conexión.");
       if (current !== version.current) return;
+      if (data.state === "connected") wantQr.current = false;
       setStatus(data);
       setError("");
     } catch (e) {
@@ -52,10 +55,11 @@ export function WhatsAppQrSettings() {
 
   async function action(kind: "connect" | "disconnect") {
     version.current++;
+    wantQr.current = kind === "connect";
     setBusy(true);
     setError("");
     try {
-      const res = await fetch("/api/channels/whatsmeow", {
+      const res = await fetch("/api/channels/wasender", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: kind }),
       });
       const data = await res.json();
@@ -72,7 +76,7 @@ export function WhatsAppQrSettings() {
     // Solo pedir otro QR después de confirmar que la sesión anterior se cerró.
     setBusy(true);
     try {
-      const res = await fetch("/api/channels/whatsmeow", {
+      const res = await fetch("/api/channels/wasender", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "disconnect" }),
       });
       const data = await res.json();
@@ -91,8 +95,8 @@ export function WhatsAppQrSettings() {
     <section aria-labelledby="whatsapp-qr-title" className="rounded-lg border border-border bg-card p-4 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <h3 id="whatsapp-qr-title" className="text-sm font-medium">WhatsApp por QR</h3>
-          <p className="text-sm text-muted-foreground">Conecta tu número y recibe los mensajes en la bandeja.</p>
+          <h3 id="whatsapp-qr-title" className="text-sm font-medium">WhatsApp</h3>
+          <p className="text-sm text-muted-foreground">Conecta tu número escaneando un QR (vía WaSender) y recibe los mensajes en la bandeja.</p>
         </div>
         <p className="text-sm font-medium" role="status" aria-live="polite">
           {status?.state ? labels[status.state] : error ? "No disponible" : "Consultando…"}
@@ -100,15 +104,15 @@ export function WhatsAppQrSettings() {
       </div>
 
       {error && <div role="alert" className="space-y-2"><p className="text-sm text-destructive">{error}</p><Button variant="outline" size="sm" disabled={busy} onClick={() => void load()}>Volver a consultar</Button></div>}
-      {status && !status.configured && <p className="text-sm text-muted-foreground">La conexión por QR aún no está disponible. Falta preparar el servicio de WhatsApp en el servidor.</p>}
+      {status && !status.configured && <p className="text-sm text-muted-foreground">La conexión aún no está disponible. Faltan WASENDER_TOKEN y WASENDER_WEBHOOK_SECRET en el servidor.</p>}
       {status?.configured && <>
         {connected && <div className="space-y-1">
-          <p className="text-base font-medium tabular-nums">+{status.account?.split("@")[0]}</p>
+          <p className="text-base font-medium tabular-nums">+{status.account}</p>
           <p className="text-sm text-muted-foreground">{status.botEnabled ? "Bot encendido: responde a mensajes nuevos." : "Bot apagado: los mensajes llegan a la bandeja sin respuesta automática."}</p>
         </div>}
         {status.state === "qr" && <div className="flex flex-col sm:flex-row items-start gap-5">
           {qrValid ? (
-            // El PNG se genera en nuestro bridge; el código nunca se envía a terceros.
+            // El PNG lo genera WaSender y pasa por el servidor del CRM; no se guarda.
             // eslint-disable-next-line @next/next/no-img-element
             <img src={`data:image/png;base64,${status.qr}`} alt="Código QR para vincular WhatsApp" width={256} height={256} className="w-56 max-w-full h-auto rounded-lg bg-white p-2" />
           ) : <p role="status" className="text-sm text-muted-foreground">El QR venció. Esperando un código nuevo…</p>}

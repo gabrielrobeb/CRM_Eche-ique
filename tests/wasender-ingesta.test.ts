@@ -1,22 +1,22 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
-  ingest: vi.fn(), identity: vi.fn(), conversation: vi.fn(), bridge: vi.fn(), sync: vi.fn(),
+  ingest: vi.fn(), identity: vi.fn(), conversation: vi.fn(), estado: vi.fn(), sync: vi.fn(),
   config: { enabled: true, updatedAt: undefined as Date | undefined },
   contact: { aiEnabled: true, needsHuman: false },
 }));
 vi.mock("@/db", () => ({ db: { select: () => ({ from: () => ({ where: () => ({ limit: async () => [state.contact] }) }) }) } }));
 vi.mock("@/lib/channels/ingest", () => ({ ingestMessage: state.ingest, findOrCreateContactByIdentity: state.identity, upsertConversation: state.conversation }));
 vi.mock("@/lib/agent/config", () => ({ getAgentConfig: async () => state.config }));
-vi.mock("@/lib/whatsmeow/client", () => ({ bridgeRequest: state.bridge }));
-vi.mock("@/lib/whatsmeow/accounts", () => ({ syncBridgeAccount: state.sync }));
-import { ingestBridgeEvent } from "@/lib/whatsmeow/ingest";
-import type { BridgeEvent } from "@/lib/whatsmeow/protocol";
+vi.mock("@/lib/wasender/client", () => ({ obtenerEstado: state.estado }));
+vi.mock("@/lib/wasender/accounts", () => ({ syncWasenderAccount: state.sync }));
+import { ingestWasenderMessages } from "@/lib/wasender/ingest";
+import type { WasenderMessage } from "@/lib/wasender/protocol";
 
-const event: BridgeEvent = { event: "message", account: "56911111111@s.whatsapp.net", chat: "56922222222@s.whatsapp.net", phone: "56922222222", id: "abc", name: "Cliente", text: "Hola", type: "text", fromMe: false, timestamp: 1796000000 };
+const event: WasenderMessage = { id: "abc", chat: "56922222222@s.whatsapp.net", phone: "56922222222", name: "Cliente", text: "Hola", type: "text", fromMe: false, timestamp: 1796000000 };
 beforeEach(() => {
   vi.clearAllMocks(); state.config = { enabled: true, updatedAt: undefined }; state.contact = { aiEnabled: true, needsHuman: false };
-  state.bridge.mockResolvedValue({ state: "connected", account: event.account });
+  state.estado.mockResolvedValue({ estado: "connected", account: "56911111111" });
   state.sync.mockResolvedValue({ id: "cuenta", tenantId: "tenant" });
   state.identity.mockResolvedValue("contacto");
   state.conversation.mockResolvedValue({ id: "hilo", aiEnabled: true, needsHuman: false });
@@ -25,42 +25,46 @@ beforeEach(() => {
 
 it("guarda y permite responder a un texto nuevo", async () => {
   state.ingest.mockResolvedValue({ jobId: "job" });
-  expect(await ingestBridgeEvent(event)).toEqual(["job"]);
-  expect(state.ingest).toHaveBeenCalledWith(expect.objectContaining({ enqueueAgent: true, direction: "in" }));
+  expect(await ingestWasenderMessages([event])).toEqual(["job"]);
+  expect(state.ingest).toHaveBeenCalledWith(expect.objectContaining({
+    enqueueAgent: true, direction: "in", externalId: "wasender:56911111111:abc",
+  }));
+  expect(state.conversation).toHaveBeenCalledWith(expect.objectContaining({ provider: "wasender", externalId: "56911111111:56922222222@s.whatsapp.net" }));
 });
 it("guarda sin responder mientras el bot está apagado", async () => {
   state.config.enabled = false;
-  await ingestBridgeEvent(event);
+  await ingestWasenderMessages([event]);
   expect(state.ingest).toHaveBeenCalledWith(expect.objectContaining({ enqueueAgent: false }));
 });
 it("no responde al backlog anterior a la reactivación", async () => {
   state.config.updatedAt = new Date(event.timestamp * 1000 + 1000);
-  await ingestBridgeEvent(event);
+  await ingestWasenderMessages([event]);
   expect(state.ingest).toHaveBeenCalledWith(expect.objectContaining({ enqueueAgent: false }));
 });
 it("no responde a un mensaje anterior a reactivar la conversación", async () => {
   state.conversation.mockResolvedValue({ id: "hilo", aiEnabled: true, needsHuman: false,
     metadata: { qrReplyAfter: new Date(event.timestamp * 1000 + 1000).toISOString() } });
-  await ingestBridgeEvent(event);
+  await ingestWasenderMessages([event]);
   expect(state.ingest).toHaveBeenCalledWith(expect.objectContaining({ enqueueAgent: false }));
 });
-it.each(["contacto", "conversación", "humano", "audio", "eco"])("no responde a %s pausado o no elegible", async (reason) => {
+it.each(["contacto", "conversación", "humano", "audio", "eco", "vacío"])("no responde a %s pausado o no elegible", async (reason) => {
   const input = { ...event };
   if (reason === "contacto") state.contact.aiEnabled = false;
   if (reason === "conversación") state.conversation.mockResolvedValue({ id: "hilo", aiEnabled: false });
   if (reason === "humano") state.contact.needsHuman = true;
   if (reason === "audio") input.type = "audio";
   if (reason === "eco") input.fromMe = true;
-  await ingestBridgeEvent(input);
+  if (reason === "vacío") input.text = "  ";
+  await ingestWasenderMessages([input]);
   expect(state.ingest).toHaveBeenCalledWith(expect.objectContaining({ enqueueAgent: false }));
 });
-it("ignora reintentos de un número que ya se cambió", async () => {
-  state.bridge.mockResolvedValue({ state: "connected", account: "56999999999@s.whatsapp.net" });
-  expect(await ingestBridgeEvent(event)).toEqual([]);
-  expect(state.identity).not.toHaveBeenCalled(); expect(state.sync).not.toHaveBeenCalled();
-});
-it("no responde si la sesión se desconectó", async () => {
-  state.bridge.mockResolvedValue({ state: "disconnected", account: null });
-  expect(await ingestBridgeEvent(event)).toEqual([]);
+it("falla (para que WaSender reintente) si no hay número conectado", async () => {
+  state.estado.mockResolvedValue({ estado: "connecting", account: null });
+  state.sync.mockResolvedValue(null);
+  await expect(ingestWasenderMessages([event])).rejects.toThrow();
   expect(state.ingest).not.toHaveBeenCalled();
+});
+it("no consulta a WaSender si no hay mensajes", async () => {
+  expect(await ingestWasenderMessages([])).toEqual([]);
+  expect(state.estado).not.toHaveBeenCalled();
 });

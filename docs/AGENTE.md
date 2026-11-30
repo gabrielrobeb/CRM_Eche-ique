@@ -7,7 +7,7 @@ y de Ajustes -> Agente.
 
 ## Flujo de un turno
 
-1. Entra un mensaje firmado por `/api/webhooks/whatsmeow` y la
+1. Entra un mensaje firmado por `/api/webhooks/wasender` y la
    ingesta (`ingest.ts`) crea o actualiza contacto, conversacion y mensaje, y encola un
    job (`agent_jobs`) con debounce de 5 s por conversación, solo si el bot está activo.
 2. El webhook dispara el worker `POST /api/agent/process` con `AGENT_WORKER_SECRET`;

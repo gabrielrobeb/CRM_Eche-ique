@@ -268,7 +268,7 @@ export const channelAccounts = pgTable("channel_accounts", {
   tenantId: uuid("tenant_id")
     .notNull()
     .references(() => tenants.id, { onDelete: "cascade" }),
-  provider: text("provider").notNull().default("whatsmeow"),
+  provider: text("provider").notNull().default("wasender"),
   platform: text("platform").notNull(),
   /** Columnas heredadas: se conservan para no perder referencias del historial. */
   legacyAccountId: text("zernio_account_id").unique(),
@@ -302,7 +302,7 @@ export const conversations = pgTable(
       onDelete: "set null",
     }),
     channel: text("channel").notNull(),
-    provider: text("provider").notNull().default("whatsmeow"),
+    provider: text("provider").notNull().default("wasender"),
     /** Identificador del proveedor; los hilos anteriores conservan su referencia. */
     externalId: text("external_id").notNull(),
     /** Telefono E.164 | IGSID | PSID. */
@@ -387,7 +387,7 @@ export const agentConfigs = pgTable(
 );
 
 /**
- * Registro histórico de webhooks. El bridge QR mantiene su propia cola persistente.
+ * Registro histórico de webhooks. WaSender reintenta los webhooks que no reciben 2xx.
  *
  * Guarda el payload y no solo el id porque el reintento se auto-deduplica: si el
  * `after()` del handler muere despues de haber claimeado el evento, el reintento lo ve
@@ -395,7 +395,7 @@ export const agentConfigs = pgTable(
  */
 export const webhookEvents = pgTable("webhook_events", {
   eventId: text("event_id").primaryKey(),
-  provider: text("provider").notNull().default("whatsmeow"),
+  provider: text("provider").notNull().default("wasender"),
   event: text("event"),
   /** received | processed | ignored | failed */
   status: text("status").notNull().default("received"),

@@ -90,7 +90,7 @@ export async function saveAgentConfig(
   const tenantId = await resolveDefaultTenantId();
   if (!tenantId) return null;
   if (channel === "whatsapp" && patch.enabled !== undefined) {
-    const { discardPendingQrReplies } = await import("@/lib/whatsmeow/pause");
+    const { discardPendingQrReplies } = await import("@/lib/wasender/pause");
     await discardPendingQrReplies();
   }
 

@@ -6,11 +6,14 @@ mayor = pasos manuales, menor = funciones nuevas, parche = arreglos.
 
 ## Sin publicar — 2026-11-30
 
-- WhatsApp por QR mediante bridge propio en Go con sesión y cola persistentes.
+- WhatsApp por QR mediante **wasender.dev** (servicio externo, por API). Se retira el bridge
+  propio en Go (whatsmeow): ya no hay servicio extra ni volumen que desplegar.
+  Requiere `WASENDER_TOKEN` y `WASENDER_WEBHOOK_SECRET`; webhook en `/api/webhooks/wasender`.
+  Ver `docs/WASENDER.md`.
 - Configuración permite conectar, desconectar y cambiar de número conservando el historial.
 - Se mantienen encendido/apagado y pausa por conversación; sin grupos ni seguimientos automáticos.
 - Retirados Zernio, Meta Cloud API, OAuth multicanal y envío de plantillas.
-- El bridge se despliega junto al CRM mediante Docker Compose; requiere `WHATSMEOW_BRIDGE_SECRET`.
+- Conversaciones: una sola lista de WhatsApp, sin filtro por canal ni atajo de teclado decorativo.
 
 ## 2.1.0 — 2026-10-30
 

@@ -38,8 +38,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
   }
 
   const now = new Date();
-  if (conv.provider === "whatsmeow") {
-    const { discardPendingQrReplies } = await import("@/lib/whatsmeow/pause");
+  if (conv.provider === "wasender") {
+    const { discardPendingQrReplies } = await import("@/lib/wasender/pause");
     await discardPendingQrReplies(conversationId);
     await db.update(conversations).set({
       metadata: { ...(conv.metadata as Record<string, unknown> | null), qrReplyAfter: now.toISOString() },

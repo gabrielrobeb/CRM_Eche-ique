@@ -1,4 +1,4 @@
-> Especificación histórica, reemplazada por WhatsApp por QR. Ver `services/whatsmeow/README.md` y `src/lib/channels/conectores/README.md`. Los proveedores anteriores ya no están disponibles.
+> Especificación histórica, reemplazada por WhatsApp por QR. Ver `docs/WASENDER.md` y `src/lib/channels/conectores/README.md`. Los proveedores anteriores ya no están disponibles.
 
 # Spec: Conectores de canales (requisito 3 del brief)
 

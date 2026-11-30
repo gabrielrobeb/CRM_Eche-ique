@@ -8,7 +8,7 @@
 # Ninguna variable hace falta para construir: desde 1.2.2 la configuracion publica se
 # sirve en ejecucion (src/lib/config-publica.ts). Las NEXT_PUBLIC_* siguen aceptandose
 # como build args para plataformas que las hornean (Vercel); el resto del entorno
-# (DATABASE_URL, OPENROUTER_API_KEY, WHATSMEOW_*, ...) es de runtime y NO va aqui.
+# (DATABASE_URL, OPENROUTER_API_KEY, WASENDER_*, ...) es de runtime y NO va aqui.
 #
 # Los dos `--mount=type=cache` no son adorno. Cada version nueva cambia package.json (el
 # numero de version), eso invalida la capa del `npm ci` y sin cache se vuelven a bajar y
